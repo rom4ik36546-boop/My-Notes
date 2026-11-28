@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Мои Заметки">
+  <title>Мои Заметки</title>
+  <style>
+    :root {
+      --bg-color: #000000;
+      --card-bg: #1c1c1e;
+      --menu-bg: #2c2c2e;
+      --text-main: #ffffff;
+      --text-sub: #8e8e93;
+      --accent: #0a84ff;
+      --danger: #ff453a;
+      --border: #2c2c2e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      user-select: none;
+    }
+
+    /* Шапка */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .header-left, .header-right {
+      min-width: 70px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .header-right { justify-content: flex-end; }
+
+    .header-title {
+      font-size: 17px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 17px;
+      cursor: pointer;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-dots {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(118, 118, 128, 0.24);
+      color: var(--accent);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .btn-dots:active {
+      opacity: 0.7;
+    }
+
+    /* Выпадающее меню трёх точек */
+    .dropdown-menu {
+      position: absolute;
+      top: 40px;
+      right: 0;
+      width: 230px;
+      background: rgba(44, 44, 46, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      z-index: 50;
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+    }
+
+    .menu-item {
+      background: none;
+      border: none;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 13px 16px;
+      font-size: 16px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .menu-item:active {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .menu-item.danger {
+      color: var(--danger);
+    }
+
+    /* Баннер режима правки */
+    .edit-banner {
+      background: rgba(10, 132, 255, 0.15);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .edit-banner.active {
+      display: flex;
+    }
+
+    .edit-banner button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Список элементов (в стиле Telegram) */
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 0.5px solid var(--border);
+      gap: 12px;
+      transition: background 0.15s;
+    }
+
+    .list-item:active {
+      background-color: #161618;
+    }
+
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2c2c2e, #3a3a3c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      flex-shrink: 0;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .item-content {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .item-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-desc {
+      font-size: 14px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chevron {
+      color: #48484a;
+      font-size: 18px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Кнопки действий (показываются только в режиме редактирования) */
+    .item-actions {
+      display: none;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .edit-mode .item-actions {
+      display: flex;
+    }
+
+    .edit-mode .chevron {
+      display: none;
+    }
+
+    .action-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .action-btn.edit { color: var(--accent); }
+    .action-btn.delete { color: var(--danger); }
+
+    /* Экран внутри подраздела (Заметка / Чек-лист) */
+    .note-container {
+      padding: 16px;
+      display: none;
+    }
+
+    .mode-switch {
+      display: flex;
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 7px;
+      border: none;
+      border-radius: 8px;
+      background: none;
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #3a3a3c;
+      color: #fff;
+    }
+
+    .note-textarea {
+      width: 100%;
+      height: calc(100vh - 180px);
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+      user-select: text;
+    }
+
+    /* Чек-лист */
+    .checklist-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .check-add-row input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .check-add-row button {
+      padding: 0 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-bg);
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .check-item span {
+      flex: 1;
+      font-size: 16px;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    .check-item.done span {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+
+    .check-del {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Пустое состояние */
+    .empty-state {
+      text-align: center;
+      color: var(--text-sub);
+      padding: 60px 24px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Модальное окно */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 340px;
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .modal h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .avatar-picker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .avatar-preview {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #2c2c2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1.5px dashed #48484a;
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-picker-actions {
+      display: flex;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .link-btn.danger { color: var(--danger); }
+
+    .modal input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #000;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .modal-buttons button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-cancel { background: #2c2c2e; color: #fff; }
+    .btn-save { background: var(--accent); color: #fff; }
+
+    .backup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .backup-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: #2c2c2e;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <button class="btn-icon" id="backBtn" style="display: none;" onclick="goBack()">‹ Назад</button>
+    </div>
+    <div class="header-title" id="headerTitle">Разделы</div>
+    <div class="header-right">
+      <button class="btn-dots" id="menuBtn" onclick="toggleMenu(event)" aria-label="Меню">•••</button>
+      <div class="dropdown-menu" id="dropdownMenu"></div>
+    </div>
+  </header>
+
+  <div class="edit-banner" id="editBanner">
+    <span>Режим изменения и удаления</span>
+    <button onclick="toggleEditMode(false)">Готово</button>
+  </div>
+
+  <ul class="list" id="listContainer"></ul>
+  <div class="empty-state" id="emptyState" style="display: none;">Здесь пока пусто.<br>Нажмите <b>•••</b> в правом верхнем углу, чтобы добавить.</div>
+
+  <div class="note-container" id="noteContainer">
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modeTextBtn" onclick="switchNoteMode('text')">Текст</button>
+      <button class="mode-btn" id="modeCheckBtn" onclick="switchNoteMode('checklist')">Чек-лист</button>
+    </div>
+    <textarea class="note-textarea" id="noteInput" placeholder="Введите любую информацию, заметки, списки или ссылки..."></textarea>
+    <div class="checklist-box" id="checklistBox">
+      <div class="check-add-row">
+        <input type="text" id="checkInput" placeholder="Новый пункт..." onkeydown="if(event.key==='Enter') addCheckItem()">
+        <button onclick="addCheckItem()">+</button>
+      </div>
+      <div id="checklistItems"></div>
+    </div>
+  </div>
+
+  <!-- Модалка добавления / редактирования -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h3 id="modalTitle">Новый раздел</h3>
+      <div class="avatar-picker">
+        <div class="avatar-preview" id="avatarPreview" onclick="document.getElementById('imageInput').click()">📷</div>
+        <div class="avatar-picker-actions">
+          <button type="button" class="link-btn" onclick="document.getElementById('imageInput').click()">Выбрать фото</button>
+          <button type="button" class="link-btn danger" id="removeImgBtn" style="display: none;" onclick="removeSelectedImage()">Убрать</button>
+        </div>
+        <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+      </div>
+      <input type="text" id="inputTitle" placeholder="Название (например: Работа)">
+      <input type="text" id="inputDesc" placeholder="Пояснение (к чему относится)">
+      <div class="modal-buttons">
+        <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+        <button class="btn-save" onclick="saveItem()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка резервного копирования -->
+  <div class="modal-overlay" id="backupOverlay">
+    <div class="modal">
+      <h3>Резервная копия</h3>
+      <div class="backup-list">
+        <button class="backup-btn" onclick="exportData()">⬇️ Скачать копию данных (.json)</button>
+        <button class="backup-btn" onclick="document.getElementById('importInput').click()">⬆️ Восстановить из файла</button>
+        <input type="file" id="importInput" accept=".json" style="display: none;" onchange="importData(event)">
+      </div>
+      <div class="modal-buttons">
+        <button class="btn-cancel" onclick="closeBackupModal()">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let appData = JSON.parse(localStorage.getItem('myTgNotesData')) || [];
+    let currentSectionId = null;
+    let currentSubId = null;
+    let editingId = null;
+    let selectedImageBase64 = null;
+    let isEditMode = false;
+
+    function saveData() {
+      localStorage.setItem('myTgNotesData', JSON.stringify(appData));
+    }
+
+    // Закрытие меню при клике вне его
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('dropdownMenu');
+      const btn = document.getElementById('menuBtn');
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove('open');
+      }
+    });
+
+    function toggleMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('dropdownMenu');
+      if (menu.classList.contains('open')) {
+        menu.classList.remove('open');
+      } else {
+        buildMenu();
+        menu.classList.add('open');
+      }
+    }
+
+    function closeMenu() {
+      document.getElementById('dropdownMenu').classList.remove('open');
+    }
+
+    function buildMenu() {
+      const menu = document.getElementById('dropdownMenu');
+      menu.innerHTML = '';
+
+      if (currentSectionId && currentSubId) {
+        // Меню внутри подраздела
+        menu.innerHTML = `
+          <button class="menu-item" onclick="closeMenu(); openModal('${currentSubId}', true)">
+            <span>Изменить название/описание</span><span>✏️</span>
+          </button>
+          <button class="menu-item danger" onclick="closeMenu(); deleteCurrentSub()">
+            <span>Удалить подраздел</span><span>🗑️</span>
+          </button>
+        `;
+      } else {
+        // Меню на экране разделов или подразделов
+        const addLabel = currentSectionId ? 'Добавить подраздел' : 'Добавить раздел';
+        const editLabel = isEditMode ? 'Завершить правку' : 'Изменить / удалить';
+        let html = `
+          <button class="menu-item" onclick="closeMenu(); openModal()">
+            <span>${addLabel}</span><span>➕</span>
+          </button>
+          <button class="menu-item" onclick="closeMenu(); toggleEditMode()">
+            <span>${editLabel}</span><span>✏️</span>
+          </button>
+        `;
+        if (!currentSectionId) {
+          html += `
+            <button class="menu-item" onclick="closeMenu(); openBackupModal()">
+              <span>Резервная копия</span><span>⚙️</span>
+            </button>
+          `;
+        }
+        menu.innerHTML = html;
+      }
+    }
+
+    function toggleEditMode(forceState = null) {
+      isEditMode = forceState !== null ? forceState : !isEditMode;
+      render();
+    }
+
+    function render() {
+      const listEl = document.getElementById('listContainer');
+      const noteEl = document.getElementById('noteContainer');
+      const emptyEl = document.getElementById('emptyState');
+      const backBtn = document.getElementById('backBtn');
+      const titleEl = document.getElementById('headerTitle');
+      const editBanner = document.getElementById('editBanner');
+
+      listEl.innerHTML = '';
+
+      // 1. Экран внутри подраздела
+      if (currentSectionId && currentSubId) {
+        isEditMode = false;
+        editBanner.classList.remove('active');
+        const section = appData.find(s => s.id === currentSectionId);
+        const sub = section.subs.find(sb => sb.id === currentSubId);
+
+        titleEl.textContent = sub.title;
+        backBtn.style.display = 'flex';
+        listEl.style.display = 'none';
+        emptyEl.style.display = 'none';
+        noteEl.style.display = 'block';
+
+        const mode = sub.mode || 'text';
+        updateNoteModeUI(mode, sub);
+        return;
+      }
+
+      // 2. Списки разделов или подразделов
+      noteEl.style.display = 'none';
+      listEl.style.display = 'block';
+
+      if (isEditMode) {
+        listEl.classList.add('edit-mode');
+        editBanner.classList.add('active');
+      } else {
+        listEl.classList.remove('edit-mode');
+        editBanner.classList.remove('active');
+      }
+
+      let items = [];
+      if (!currentSectionId) {
+        titleEl.textContent = 'Разделы';
+        backBtn.style.display = 'none';
+        items = appData;
+      } else {
+        const section = appData.find(s => s.id === currentSectionId);
+        titleEl.textContent = section.title;
+        backBtn.style.display = 'flex';
+        items = section.subs || [];
+      }
+
+      if (items.length === 0) {
+        emptyEl.style.display = 'block';
+        if (isEditMode) {
+          isEditMode = false;
+          editBanner.classList.remove('active');
+        }
+      } else {
+        emptyEl.style.display = 'none';
+      }
+
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'list-item';
+
+        const avatarChar = Array.from(item.title.trim())[0] || '📁';
+        const avatarInner = item.image
+          ? `<img src="${item.image}" alt="">`
+          : escapeHtml(avatarChar.toUpperCase());
+
+        li.innerHTML = `
+          <div class="avatar" onclick="handleItemClick('${item.id}')">${avatarInner}</div>
+          <div class="item-content" onclick="handleItemClick('${item.id}')">
+            <div class="item-title">${escapeHtml(item.title)}</div>
+            <div class="item-desc">${escapeHtml(item.desc || 'Нет описания')}</div>
+          </div>
+          <span class="chevron" onclick="handleItemClick('${item.id}')">›</span>
+          <div class="item-actions">
+            <button class="action-btn edit" onclick="openModal('${item.id}')" title="Изменить">✏️</button>
+            <button class="action-btn delete" onclick="deleteItem('${item.id}')" title="Удалить">🗑️</button>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+    }
+
+    function handleItemClick(id) {
+      if (isEditMode) {
+        openModal(id);
+        return;
+      }
+      if (!currentSectionId) {
+        currentSectionId = id;
+      } else {
+        currentSubId = id;
+      }
+      render();
+    }
+
+    function goBack() {
+      isEditMode = false;
+      if (currentSubId) {
+        currentSubId = null;
+      } else if (currentSectionId) {
+        currentSectionId = null;
+      }
+      render();
+    }
+
+    // Режимы внутри подраздела (Текст / Чек-лист)
+    function switchNoteMode(mode) {
+      const section = appData.find(s => s.id === currentSectionId);
+      const sub = section.subs.find(sb => sb.id === currentSubId);
+      sub.mode = mode;
+      saveData();
+      updateNoteModeUI(mode, sub);
+    }
+
+    function updateNoteModeUI(mode, sub) {
+      const textBtn = document.getElementById('modeTextBtn');
+      const checkBtn = document.getElementById('modeCheckBtn');
+      const noteInput = document.getElementById('noteInput');
+      const checkBox = document.getElementById('checklistBox');
+
+      if (mode === 'checklist') {
+        textBtn.classList.remove('active');
+        checkBtn.classList.add('active');
+        noteInput.style.display = 'none';
+        checkBox.style.display = 'flex';
+        renderChecklist(sub);
+      } else {
+        checkBtn.classList.remove('active');
+        textBtn.classList.add('active');
+        checkBox.style.display = 'none';
+        noteInput.style.display = 'block';
+        noteInput.value = sub.content || '';
+        noteInput.oninput = () => {
+          sub.content = noteInput.value;
+          saveData();
+        };
+      }
+    }
+
+    function renderChecklist(sub) {
+      const container = document.getElementById('checklistItems');
+      container.innerHTML = '';
+      const list = sub.checklist || [];
+      list.forEach((task, idx) => {
+        const div = document.createElement('div');
+        div.className = 'check-item' + (task.done ? ' done' : '');
+        div.innerHTML = `
+          <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleCheckTask(${idx})">
+          <span>${escapeHtml(task.text)}</span>
+          <button class="check-del" onclick="deleteCheckTask(${idx})">✕</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function addCheckItem() {
+      const input = document.getElementById('checkInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const section = appData.find(s => s.id === currentSectionId);
+      const sub = section.subs.find(sb => sb.id === currentSubId);
+      if (!sub.checklist) sub.checklist = [];
+      sub.checklist.push({ text, done: false });
+      input.value = '';
+      saveData();
+      renderChecklist(sub);
+    }
+
+    function toggleCheckTask(idx) {
+      const section = appData.find(s => s.id === currentSectionId);
+      const sub = section.subs.find(sb => sb.id === currentSubId);
+      sub.checklist[idx].done = !sub.checklist[idx].done;
+      saveData();
+      renderChecklist(sub);
+    }
+
+    function deleteCheckTask(idx) {
+      const section = appData.find(s => s.id === currentSectionId);
+      const sub = section.subs.find(sb => sb.id === currentSubId);
+      sub.checklist.splice(idx, 1);
+      saveData();
+      renderChecklist(sub);
+    }
+
+    // Модальное окно создания/редактирования
+    function openModal(id = null, isSubDirect = false) {
+      editingId = id;
+      const modalTitle = document.getElementById('modalTitle');
+      const inputTitle = document.getElementById('inputTitle');
+      const inputDesc = document.getElementById('inputDesc');
+
+      if (id) {
+        modalTitle.textContent = (currentSectionId || isSubDirect) ? 'Изменить подраздел' : 'Изменить раздел';
+        const list = currentSectionId ? appData.find(s => s.id === currentSectionId).subs : appData;
+        const item = list.find(i => i.id === id);
+        inputTitle.value = item.title;
+        inputDesc.value = item.desc;
+        selectedImageBase64 = item.image || null;
+      } else {
+        modalTitle.textContent = currentSectionId ? 'Новый подраздел' : 'Новый раздел';
+        inputTitle.value = '';
+        inputDesc.value = '';
+        selectedImageBase64 = null;
+      }
+
+      updateAvatarPreview();
+      document.getElementById('modalOverlay').style.display = 'flex';
+      inputTitle.focus();
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').style.display = 'none';
+      editingId = null;
+      selectedImageBase64 = null;
+      document.getElementById('imageInput').value = '';
+    }
+
+    function updateAvatarPreview() {
+      const preview = document.getElementById('avatarPreview');
+      const removeBtn = document.getElementById('removeImgBtn');
+      if (selectedImageBase64) {
+        preview.innerHTML = `<img src="${selectedImageBase64}" alt="">`;
+        removeBtn.style.display = 'inline';
+      } else {
+        preview.innerHTML = '📷';
+        removeBtn.style.display = 'none';
+      }
+    }
+
+    function removeSelectedImage() {
+      selectedImageBase64 = null;
+      document.getElementById('imageInput').value = '';
+      updateAvatarPreview();
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 140;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          selectedImageBase64 = canvas.toDataURL('image/jpeg', 0.8);
+          updateAvatarPreview();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveItem() {
+      const title = document.getElementById('inputTitle').value.trim();
+      const desc = document.getElementById('inputDesc').value.trim();
+
+      if (!title) {
+        alert('Введите название!');
+        return;
+      }
+
+      if (!currentSectionId) {
+        if (editingId) {
+          const item = appData.find(s => s.id === editingId);
+          item.title = title;
+          item.desc = desc;
+          item.image = selectedImageBase64;
+        } else {
+          appData.push({
+            id: Date.now().toString(),
+            title,
+            desc,
+            image: selectedImageBase64,
+            subs: []
+          });
+        }
+      } else {
+        const section = appData.find(s => s.id === currentSectionId);
+        if (editingId) {
+          const sub = section.subs.find(sb => sb.id === editingId);
+          sub.title = title;
+          sub.desc = desc;
+          sub.image = selectedImageBase64;
+        } else {
+          section.subs.push({
+            id: Date.now().toString(),
+            title,
+            desc,
+            image: selectedImageBase64,
+            mode: 'text',
+            content: '',
+            checklist: []
+          });
+        }
+      }
+
+      saveData();
+      closeModal();
+      render();
+    }
+
+    function deleteItem(id) {
+      if (!confirm('Точно удалить?')) return;
+
+      if (!currentSectionId) {
+        appData = appData.filter(s => s.id !== id);
+      } else {
+        const section = appData.find(s => s.id === currentSectionId);
+        section.subs = section.subs.filter(sb => sb.id !== id);
+      }
+      saveData();
+      render();
+    }
+
+    function deleteCurrentSub() {
+      if (!confirm('Точно удалить этот подраздел?')) return;
+      const section = appData.find(s => s.id === currentSectionId);
+      section.subs = section.subs.filter(sb => sb.id !== currentSubId);
+      currentSubId = null;
+      saveData();
+      render();
+    }
+
+    // Резервное копирование
+    function openBackupModal() {
+      document.getElementById('backupOverlay').style.display = 'flex';
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backupOverlay').style.display = 'none';
+    }
+
+    function exportData() {
+      const dataStr = JSON.stringify(appData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'notes-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            appData = parsed;
+            saveData();
+            closeBackupModal();
+            render();
+            alert('Данные успешно восстановлены!');
+          } else {
+            alert('Неверный формат файла.');
+          }
+        } catch (err) {
+          alert('Ошибка при чтении файла.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    render();
+  </script>
+</body>
+</html>
