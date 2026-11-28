@@ -263,30 +263,42 @@
       padding: 14px 16px;
     }
 
-    .format-bar {
+        .format-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 8px;
       background: var(--card-bg);
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
       margin-bottom: 14px;
     }
 
-    .format-label {
-      font-size: 13px;
-      color: var(--text-sub);
+    .format-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .format-select {
-      background: #2c2c2e;
-      color: #fff;
-      border: none;
-      padding: 6px 10px;
+    .fmt-chip {
+      flex: 1;
+      min-width: 72px;
+      padding: 7px 8px;
       border-radius: 8px;
-      font-size: 14px;
+      border: 1px solid #3a3a3c;
+      background: #2c2c2e;
+      color: var(--text-sub);
+      font-size: 13px;
       font-weight: 500;
-      outline: none;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .fmt-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
     }
 
     .ws-block {
@@ -652,16 +664,17 @@
   <div class="empty-state" id="emptyState" style="display: none;">Здесь пока пусто. Нажмите «•••» сверху, чтобы добавить.</div>
 
   <div class="workspace" id="workspaceContainer">
-    <div class="format-bar">
-      <span class="format-label">Формат заметки:</span>
-      <select class="format-select" id="wsFormatSelect" onchange="changeNoteFormat(this.value)">
-        <option value="text">📝 Текст</option>
-        <option value="table">📊 Таблица</option>
-        <option value="photo">🖼️ Фото</option>
-        <option value="files">📎 Файлы</option>
-        <option value="hybrid">🧩 Гибрид (всё сразу)</option>
-      </select>
+        <div class="format-bar">
+      <span class="format-label" style="font-size:13px; color:var(--text-sub);">Активные блоки (можно выбрать несколько):</span>
+      <div class="format-chips" id="wsFormatChips">
+        <button type="button" class="fmt-chip" data-fmt="text" onclick="toggleWsFormat('text')">📝 Текст</button>
+        <button type="button" class="fmt-chip" data-fmt="table" onclick="toggleWsFormat('table')">📊 Таблица</button>
+        <button type="button" class="fmt-chip" data-fmt="photo" onclick="toggleWsFormat('photo')">🖼️ Фото</button>
+        <button type="button" class="fmt-chip" data-fmt="files" onclick="toggleWsFormat('files')">📎 Файлы</button>
+      </div>
     </div>
+
+   
 
     <div class="ws-block" id="blockText">
       <div class="ws-block-title">Текст</div>
@@ -727,15 +740,16 @@
         <input type="checkbox" id="inputDirectNote" onchange="toggleFormatRow()">
       </div>
 
-      <div id="formatSelectRow">
-        <select id="inputFormat">
-          <option value="text">Формат: 📝 Текст</option>
-          <option value="table">Формат: 📊 Таблица</option>
-          <option value="photo">Формат: 🖼️ Фото</option>
-          <option value="files">Формат: 📎 Файлы</option>
-          <option value="hybrid">Формат: 🧩 Гибрид</option>
-        </select>
+        <div id="formatSelectRow" style="margin-bottom: 12px;">
+        <div style="font-size:13px; color:var(--text-sub); margin-bottom:6px;">Выберите форматы (можно несколько):</div>
+        <div class="format-chips" id="modalFormatChips">
+          <button type="button" class="fmt-chip active" data-fmt="text" onclick="toggleModalFormat('text')">📝 Текст</button>
+          <button type="button" class="fmt-chip" data-fmt="table" onclick="toggleModalFormat('table')">📊 Таблица</button>
+          <button type="button" class="fmt-chip" data-fmt="photo" onclick="toggleModalFormat('photo')">🖼️ Фото</button>
+          <button type="button" class="fmt-chip" data-fmt="files" onclick="toggleModalFormat('files')">📎 Файлы</button>
+        </div>
       </div>
+
 
       <div class="modal-buttons">
         <button class="btn-cancel" onclick="closeItemModal()">Отмена</button>
@@ -1095,36 +1109,51 @@
     }
 
     // --- РАБОЧАЯ ЗОНА ЗАМЕТКИ ---
+        function getFormatsArray(obj) {
+      if (Array.isArray(obj.formats) && obj.formats.length > 0) return obj.formats;
+      if (obj.format === 'hybrid') return ['text', 'table', 'photo', 'files'];
+      return [obj.format || 'text'];
+    }
+
     function renderWorkspace(obj) {
       if (!obj.noteData) obj.noteData = createEmptyNoteData();
-      const fmt = obj.format || 'text';
-      document.getElementById('wsFormatSelect').value = fmt;
+      const fmts = getFormatsArray(obj);
 
-      document.getElementById('blockText').style.display = (fmt === 'text' || fmt === 'hybrid') ? 'block' : 'none';
-      document.getElementById('blockTable').style.display = (fmt === 'table' || fmt === 'hybrid') ? 'block' : 'none';
-      document.getElementById('blockPhoto').style.display = (fmt === 'photo' || fmt === 'hybrid') ? 'block' : 'none';
-      document.getElementById('blockFiles').style.display = (fmt === 'files' || fmt === 'hybrid') ? 'block' : 'none';
+      document.querySelectorAll('#wsFormatChips .fmt-chip').forEach(btn => {
+        btn.classList.toggle('active', fmts.includes(btn.dataset.fmt));
+      });
+
+      document.getElementById('blockText').style.display = fmts.includes('text') ? 'block' : 'none';
+      document.getElementById('blockTable').style.display = fmts.includes('table') ? 'block' : 'none';
+      document.getElementById('blockPhoto').style.display = fmts.includes('photo') ? 'block' : 'none';
+      document.getElementById('blockFiles').style.display = fmts.includes('files') ? 'block' : 'none';
 
       const textEl = document.getElementById('wsTextInput');
       textEl.value = obj.noteData.text || '';
-      textEl.oninput = () => {
-        obj.noteData.text = textEl.value;
-        saveLocal();
-      };
+      textEl.oninput = () => { obj.noteData.text = textEl.value; saveLocal(); };
 
       renderTable(obj);
       renderPhotos(obj);
       renderFiles(obj);
     }
 
-    function changeNoteFormat(newFmt) {
+    function toggleWsFormat(fmt) {
       const obj = getActiveNoteObject();
       if (!obj) return;
+      let fmts = [...getFormatsArray(obj)];
+      if (fmts.includes(fmt)) {
+        if (fmts.length === 1) return alert('Должен остаться хотя бы один формат!');
+        fmts = fmts.filter(f => f !== fmt);
+      } else {
+        fmts.push(fmt);
+      }
       saveUndo('Формат изменён');
-      obj.format = newFmt;
+      obj.formats = fmts;
+      obj.format = fmts.length === 4 ? 'hybrid' : fmts;
       saveLocal();
       renderWorkspace(obj);
     }
+
 
     function renderTable(obj) {
       const tbl = document.getElementById('wsTableEl');
@@ -1289,7 +1318,7 @@
     }
 
     // --- СОЗДАНИЕ / РЕДАКТИРОВАНИЕ ЭЛЕМЕНТА ---
-    function openItemModal(id = null, isCurrentActive = false) {
+        function openItemModal(id = null, isCurrentActive = false) {
       editingItemId = id;
       const isSub = Boolean(currentSectionId) && !isCurrentActive;
       const modalTitle = document.getElementById('itemModalTitle');
@@ -1297,12 +1326,15 @@
       const descInp = document.getElementById('inputDesc');
       const directRow = document.getElementById('directNoteRow');
       const directChk = document.getElementById('inputDirectNote');
-      const formatSel = document.getElementById('inputFormat');
+
+      renderColorPicker();
 
       if (id) {
         const item = isCurrentActive
           ? getActiveNoteObject()
-          : (currentSectionId ? state.sections.find(s => s.id === currentSectionId).subs.find(sb => sb.id === id) : state.sections.find(s => s.id === id));
+          : (currentSectionId
+              ? state.sections.find(s => s.id === currentSectionId).subs.find(sb => sb.id === id)
+              : state.sections.find(s => s.id === id));
 
         modalTitle.textContent = 'Редактировать';
         titleInp.value = item.title;
@@ -1316,16 +1348,16 @@
         } else {
           directRow.style.display = 'none';
         }
-        formatSel.value = item.format || 'text';
+        setModalFormats(getFormatsArray(item));
       } else {
         modalTitle.textContent = isSub ? 'Новый подраздел' : 'Новый раздел';
         titleInp.value = '';
         descInp.value = '';
         modalAvatarBase64 = null;
-        selectColor(isSub ? '#2c2c2e' : '#0a84ff');
+        selectColor('#0a84ff');
         directRow.style.display = isSub ? 'none' : 'flex';
         directChk.checked = false;
-        formatSel.value = 'text';
+        setModalFormats(['text']);
       }
 
       updateModalAvatarPreview();
@@ -1343,6 +1375,67 @@
       const show = isSub || document.getElementById('inputDirectNote').checked;
       document.getElementById('formatSelectRow').style.display = show ? 'block' : 'none';
     }
+
+    function setModalFormats(arr) {
+      document.querySelectorAll('#modalFormatChips .fmt-chip').forEach(btn => {
+        btn.classList.toggle('active', arr.includes(btn.dataset.fmt));
+      });
+    }
+
+    function toggleModalFormat(fmt) {
+      const active = getSelectedModalFormats();
+      if (active.includes(fmt) && active.length === 1) return;
+      const btn = document.querySelector(`#modalFormatChips .fmt-chip[data-fmt="${fmt}"]`);
+      if (btn) btn.classList.toggle('active');
+    }
+
+    function getSelectedModalFormats() {
+      const res = Array.from(document.querySelectorAll('#modalFormatChips .fmt-chip.active')).map(b => b.dataset.fmt);
+      return res.length ? res : ['text'];
+    }
+
+    function saveItemModal() {
+      const title = document.getElementById('inputTitle').value.trim();
+      const desc = document.getElementById('inputDesc').value.trim();
+      const isDirect = document.getElementById('inputDirectNote').checked;
+      const fmts = getSelectedModalFormats();
+      const fmt = fmts.length === 4 ? 'hybrid' : fmts;
+
+      if (!title) return alert('Введите название!');
+
+      if (!currentSectionId || state.sections.some(s => s.id === editingItemId)) {
+        if (editingItemId) {
+          const sec = state.sections.find(s => s.id === editingItemId);
+          sec.title = title; sec.desc = desc; sec.color = modalSelectedColor;
+          sec.avatar = modalAvatarBase64; sec.isDirectNote = isDirect;
+          sec.formats = fmts; sec.format = fmt;
+        } else {
+          state.sections.push({
+            id: Date.now().toString(), title, desc, color: modalSelectedColor,
+            avatar: modalAvatarBase64, pinned: false, isDirectNote: isDirect,
+            formats: fmts, format: fmt, noteData: createEmptyNoteData(), subs: []
+          });
+        }
+      } else {
+        const sec = state.sections.find(s => s.id === currentSectionId);
+        if (editingItemId) {
+          const sub = sec.subs.find(sb => sb.id === editingItemId);
+          sub.title = title; sub.desc = desc; sub.color = modalSelectedColor;
+          sub.avatar = modalAvatarBase64; sub.formats = fmts; sub.format = fmt;
+        } else {
+          sec.subs.push({
+            id: Date.now().toString(), title, desc, color: modalSelectedColor,
+            avatar: modalAvatarBase64, pinned: false, formats: fmts, format: fmt,
+            noteData: createEmptyNoteData()
+          });
+        }
+      }
+
+      saveLocal();
+      closeItemModal();
+      render();
+    }
+
 
     function renderColorPicker() {
       const row = document.getElementById('colorPickerRow');
@@ -1389,55 +1482,7 @@
       }
     }
 
-    function saveItemModal() {
-      const title = document.getElementById('inputTitle').value.trim();
-      const desc = document.getElementById('inputDesc').value.trim();
-      const isDirect = document.getElementById('inputDirectNote').checked;
-      const fmt = document.getElementById('inputFormat').value;
-
-      if (!title) return alert('Введите название!');
-
-      if (!currentSectionId || state.sections.some(s => s.id === editingItemId)) {
-        if (editingItemId) {
-          const sec = state.sections.find(s => s.id === editingItemId);
-          sec.title = title; sec.desc = desc; sec.color = modalSelectedColor;
-          sec.avatar = modalAvatarBase64; sec.isDirectNote = isDirect; sec.format = fmt;
-        } else {
-          state.sections.push({
-            id: Date.now().toString(),
-            title, desc,
-            color: modalSelectedColor,
-            avatar: modalAvatarBase64,
-            pinned: false,
-            isDirectNote: isDirect,
-            format: fmt,
-            noteData: createEmptyNoteData(),
-            subs: []
-          });
-        }
-      } else {
-        const sec = state.sections.find(s => s.id === currentSectionId);
-        if (editingItemId) {
-          const sub = sec.subs.find(sb => sb.id === editingItemId);
-          sub.title = title; sub.desc = desc; sub.color = modalSelectedColor;
-          sub.avatar = modalAvatarBase64; sub.format = fmt;
-        } else {
-          sec.subs.push({
-            id: Date.now().toString(),
-            title, desc,
-            color: modalSelectedColor,
-            avatar: modalAvatarBase64,
-            pinned: false,
-            format: fmt,
-            noteData: createEmptyNoteData()
-          });
-        }
-      }
-
-      saveLocal();
-      closeItemModal();
-      render();
-    }
+    
 
     // --- ЗАКРЕПЛЕНИЕ, СОРТИРОВКА, УДАЛЕНИЕ ---
     function togglePin(id) {
