@@ -11,7 +11,6 @@
     :root {
       --bg-color: #000000;
       --card-bg: #1c1c1e;
-      --card-bg-2: #2c2c2e;
       --text-main: #ffffff;
       --text-sub: #8e8e93;
       --accent: #0a84ff;
@@ -30,7 +29,7 @@
       background-color: var(--bg-color);
       color: var(--text-main);
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      padding-bottom: calc(env(safe-area-inset-bottom) + 70px);
       user-select: none;
     }
 
@@ -38,9 +37,9 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -49,11 +48,12 @@
     }
 
     .header-left, .header-right {
-      min-width: 70px;
+      min-width: 75px;
       display: flex;
       align-items: center;
+      gap: 8px;
     }
-    .header-right { justify-content: flex-end; gap: 8px; }
+    .header-right { justify-content: flex-end; }
 
     .header-title {
       font-size: 17px;
@@ -62,7 +62,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 210px;
+      max-width: 190px;
     }
 
     .btn-icon {
@@ -84,27 +84,58 @@
       background: var(--card-bg);
       color: var(--accent);
       border: none;
+      font-size: 18px;
+      font-weight: bold;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 1px;
       cursor: pointer;
     }
 
-    .done-btn {
-      background: var(--accent);
+    /* Поиск в стиле Telegram */
+    .search-bar-wrap {
+      padding: 8px 16px 10px;
+      background: var(--bg-color);
+      border-bottom: 0.5px solid var(--border);
+      position: sticky;
+      top: 57px;
+      z-index: 15;
+    }
+
+    .search-input-box {
+      display: flex;
+      align-items: center;
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 7px 12px;
+      gap: 8px;
+    }
+
+    .search-input-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 16px;
+      outline: none;
+      user-select: text;
+    }
+
+    .search-clear {
+      background: #3a3a3c;
       color: #fff;
       border: none;
-      border-radius: 16px;
-      padding: 6px 12px;
-      font-size: 14px;
-      font-weight: 600;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
 
-    /* Список элементов (в стиле Telegram) */
+    /* Список элементов */
     .list {
       list-style: none;
       margin: 0;
@@ -114,7 +145,7 @@
     .list-item {
       display: flex;
       align-items: center;
-      padding: 12px 16px;
+      padding: 11px 16px;
       border-bottom: 0.5px solid var(--border);
       gap: 12px;
       transition: background 0.15s;
@@ -124,11 +155,15 @@
       background-color: #161618;
     }
 
+    .list-item.pinned {
+      background-color: rgba(255, 255, 255, 0.035);
+    }
+
     .avatar {
       width: 50px;
       height: 50px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #2c2c2e, #3a3a3c);
+      background: #2c2c2e;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -137,6 +172,7 @@
       color: #fff;
       flex-shrink: 0;
       overflow: hidden;
+      cursor: pointer;
     }
 
     .avatar img {
@@ -155,7 +191,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .item-title {
@@ -167,12 +203,12 @@
       text-overflow: ellipsis;
     }
 
-    .format-badge {
+    .badge-type {
       font-size: 11px;
-      background: var(--card-bg-2);
-      color: var(--text-sub);
       padding: 2px 6px;
       border-radius: 6px;
+      background: #2c2c2e;
+      color: var(--text-sub);
       flex-shrink: 0;
     }
 
@@ -184,38 +220,47 @@
       text-overflow: ellipsis;
     }
 
-    .item-actions {
-      display: none;
-      gap: 8px;
+    .hl {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .pin-icon {
+      color: var(--text-sub);
+      font-size: 14px;
       flex-shrink: 0;
     }
 
-    body.edit-mode .item-actions {
+    /* Кнопки режима редактирования */
+    .edit-controls {
       display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
-    .action-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
+    .ctrl-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 8px;
       border: none;
       background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
       cursor: pointer;
     }
 
-    .action-btn.edit { color: var(--accent); }
-    .action-btn.delete { color: var(--danger); }
+    .ctrl-btn.danger { color: var(--danger); }
+    .ctrl-btn.accent { color: var(--accent); }
+    .ctrl-btn.pinned-active { background: rgba(10, 132, 255, 0.22); color: var(--accent); }
 
-    /* Рабочая область внутри заметки/подраздела */
+    /* Рабочая область заметки */
     .workspace {
-      padding: 16px;
       display: none;
-      flex-direction: column;
-      gap: 16px;
+      padding: 14px 16px;
     }
 
     .format-bar {
@@ -223,51 +268,48 @@
       align-items: center;
       justify-content: space-between;
       background: var(--card-bg);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
     }
 
-    .format-bar span {
+    .format-label {
+      font-size: 13px;
       color: var(--text-sub);
     }
 
-    .format-change-btn {
-      background: var(--card-bg-2);
-      color: var(--accent);
+    .format-select {
+      background: #2c2c2e;
+      color: #fff;
       border: none;
-      border-radius: 8px;
       padding: 6px 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
     }
 
-    .block-card {
-      background: var(--card-bg);
-      border-radius: 14px;
-      padding: 14px;
+    .ws-block {
+      margin-bottom: 18px;
     }
 
-    .block-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
+    .ws-block-title {
       font-size: 13px;
       font-weight: 600;
       color: var(--text-sub);
       text-transform: uppercase;
+      margin-bottom: 8px;
       letter-spacing: 0.4px;
     }
 
-    /* 1. Текст */
     .note-textarea {
       width: 100%;
-      min-height: 220px;
-      background: transparent;
+      min-height: 240px;
+      background: var(--card-bg);
       color: var(--text-main);
       border: none;
+      border-radius: 12px;
+      padding: 14px;
       font-size: 16px;
       line-height: 1.5;
       resize: vertical;
@@ -275,11 +317,12 @@
       user-select: text;
     }
 
-    /* 2. Таблица */
-    .table-wrapper {
+    /* Таблица */
+    .table-wrap {
       overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      margin-bottom: 10px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 8px;
     }
 
     table.custom-table {
@@ -291,12 +334,6 @@
     table.custom-table td {
       border: 1px solid #3a3a3c;
       padding: 0;
-      min-width: 95px;
-    }
-
-    table.custom-table tr:first-child td {
-      background: #252528;
-      font-weight: 600;
     }
 
     table.custom-table input {
@@ -304,158 +341,140 @@
       background: transparent;
       border: none;
       color: #fff;
-      padding: 9px 10px;
-      font-size: 14px;
+      padding: 10px;
+      font-size: 15px;
       outline: none;
       user-select: text;
     }
 
-    .table-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    table.custom-table tr:first-child input {
+      font-weight: 600;
+      background: rgba(255,255,255,0.05);
     }
 
-    .mini-btn {
-      background: var(--card-bg-2);
-      color: var(--text-main);
+    .table-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      background: #2c2c2e;
+      color: var(--accent);
       border: none;
+      padding: 7px 12px;
       border-radius: 8px;
-      padding: 7px 10px;
       font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
     }
 
-    .mini-btn.danger { color: var(--danger); }
-    .mini-btn.accent { color: var(--accent); font-weight: 600; }
+    .small-btn.danger { color: var(--danger); }
 
-    /* 3. Фото */
-    .photo-grid {
+    /* Фото и Файлы */
+    .media-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .photo-item {
+    .media-thumb {
       position: relative;
-      aspect-ratio: 1 / 1;
+      aspect-ratio: 1;
       border-radius: 10px;
       overflow: hidden;
-      background: #000;
+      background: var(--card-bg);
     }
 
-    .photo-item img {
+    .media-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      cursor: pointer;
     }
 
-    .photo-del {
+    .media-del {
       position: absolute;
       top: 4px;
       right: 4px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.7);
       color: #fff;
       border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
       font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       cursor: pointer;
     }
 
-    /* 4. Файлы */
     .file-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .file-row {
+    .file-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #121214;
+      background: var(--card-bg);
       padding: 10px 12px;
       border-radius: 10px;
       gap: 10px;
     }
 
-    .file-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-      cursor: pointer;
-    }
-
     .file-name {
       font-size: 14px;
-      font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      flex: 1;
     }
 
-    .file-size {
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-
-    .empty-state {
-      text-align: center;
-      color: var(--text-sub);
-      padding: 60px 24px;
-      font-size: 15px;
-      line-height: 1.5;
-    }
-
-    /* Выпадающее меню (три точки) */
-    .dropdown-overlay {
+    /* Всплывающее меню (Action Sheet) */
+    .sheet-overlay {
       position: fixed;
       inset: 0;
-      z-index: 90;
+      background: rgba(0,0,0,0.65);
       display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
     }
 
-    .dropdown-menu {
-      position: fixed;
-      top: calc(54px + env(safe-area-inset-top));
-      right: 16px;
-      background: rgba(36, 36, 38, 0.96);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 14px;
-      width: 240px;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      border: 0.5px solid #3a3a3c;
-      z-index: 95;
-    }
-
-    .dropdown-item {
+    .sheet {
       width: 100%;
-      background: none;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: env(safe-area-inset-bottom);
+    }
+
+    .sheet-group {
+      background: #2c2c2e;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .sheet-btn {
+      width: 100%;
+      padding: 15px;
+      background: transparent;
       border: none;
       border-bottom: 0.5px solid #3a3a3c;
-      color: var(--text-main);
-      padding: 13px 16px;
-      font-size: 15px;
-      text-align: left;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      color: var(--accent);
+      font-size: 17px;
       cursor: pointer;
+      text-align: center;
     }
 
-    .dropdown-item:last-child { border-bottom: none; }
-    .dropdown-item:active { background: #3a3a3c; }
-    .dropdown-item.danger { color: var(--danger); }
+    .sheet-btn:last-child { border-bottom: none; }
+    .sheet-btn.danger { color: var(--danger); }
+    .sheet-btn.cancel { font-weight: 600; background: #2c2c2e; border-radius: 14px; }
 
     /* Модальные окна */
     .modal-overlay {
@@ -465,17 +484,17 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 100;
-      padding: 20px;
+      z-index: 110;
+      padding: 16px;
     }
 
     .modal {
       background: var(--card-bg);
       width: 100%;
-      max-width: 350px;
+      max-width: 360px;
       border-radius: 16px;
       padding: 20px;
-      max-height: 90vh;
+      max-height: 85vh;
       overflow-y: auto;
     }
 
@@ -485,104 +504,61 @@
       text-align: center;
     }
 
-    .modal input[type="text"] {
+    .modal input[type="text"], .modal select {
       width: 100%;
       padding: 12px;
       margin-bottom: 12px;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      border: 1px solid #3a3a3c;
       background: #000;
       color: #fff;
       font-size: 16px;
       outline: none;
     }
 
-    .avatar-picker {
+    /* Выбор цвета */
+    .color-section-label {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .color-picker-row {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      justify-content: space-between;
       margin-bottom: 14px;
-      background: #121214;
-      padding: 10px;
-      border-radius: 12px;
+      gap: 6px;
     }
 
-    .avatar-preview {
-      width: 44px;
-      height: 44px;
+    .color-dot {
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      background: #2c2c2e;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-size: 18px;
-      flex-shrink: 0;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s;
     }
 
-    .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .color-dot.active {
+      border-color: #ffffff;
+      transform: scale(1.14);
+    }
 
-    /* Переключатель режима раздела */
     .switch-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #121214;
-      padding: 12px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-      gap: 10px;
+      background: #2c2c2e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 15px;
     }
-
-    .switch-label {
-      font-size: 14px;
-      line-height: 1.3;
-    }
-
-    .switch-label small {
-      display: block;
-      color: var(--text-sub);
-      font-size: 12px;
-      margin-top: 2px;
-    }
-
-    /* Выбор формата */
-    .format-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .format-option {
-      background: #121214;
-      border: 1.5px solid transparent;
-      border-radius: 12px;
-      padding: 10px;
-      color: var(--text-main);
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .format-option.selected {
-      border-color: var(--accent);
-      background: rgba(10, 132, 255, 0.15);
-    }
-
-    .format-option.full-width {
-      grid-column: span 2;
-    }
-
-    .format-option strong { font-size: 14px; }
-    .format-option span { font-size: 11px; color: var(--text-sub); }
 
     .modal-buttons {
       display: flex;
       gap: 10px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .modal-buttons button {
@@ -598,18 +574,57 @@
     .btn-cancel { background: #2c2c2e; color: #fff; }
     .btn-save { background: var(--accent); color: #fff; }
 
-    /* Просмотр фото на весь экран */
+    /* Toast Undo снизу */
+    .undo-toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 16px);
+      left: 16px;
+      right: 16px;
+      max-width: 420px;
+      margin: 0 auto;
+      background: #2c2c2e;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      z-index: 120;
+      font-size: 15px;
+    }
+
+    .undo-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-sub);
+      padding: 60px 20px;
+      font-size: 15px;
+    }
+
     .lightbox {
       position: fixed;
       inset: 0;
       background: rgba(0,0,0,0.95);
-      z-index: 200;
       display: none;
       align-items: center;
       justify-content: center;
+      z-index: 200;
       padding: 16px;
     }
-    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 8px;
+    }
   </style>
 </head>
 <body>
@@ -620,496 +635,335 @@
     </div>
     <div class="header-title" id="headerTitle">Разделы</div>
     <div class="header-right">
-      <button class="done-btn" id="doneEditBtn" style="display: none;" onclick="toggleEditMode(false)">Готово</button>
-      <button class="more-btn" id="moreBtn" onclick="toggleMenu()">•••</button>
+      <button class="btn-icon" id="doneEditBtn" style="display: none; font-weight: 600;" onclick="toggleEditMode(false)">Готово</button>
+      <button class="more-btn" id="moreBtn" onclick="openMenu()">•••</button>
     </div>
   </header>
 
-  <!-- Выпадающее меню -->
-  <div class="dropdown-overlay" id="dropdownOverlay" onclick="closeMenu()">
-    <div class="dropdown-menu" id="dropdownMenu" onclick="event.stopPropagation()"></div>
+  <div class="search-bar-wrap" id="searchWrap">
+    <div class="search-input-box">
+      <span style="color: var(--text-sub); font-size: 15px;">🔍</span>
+      <input type="text" id="globalSearchInput" placeholder="Поиск по разделам и заметкам..." oninput="handleSearch(this.value)">
+      <button class="search-clear" id="searchClearBtn" onclick="clearSearch()">✕</button>
+    </div>
   </div>
 
-  <!-- Список разделов / подразделов -->
   <ul class="list" id="listContainer"></ul>
-  <div class="empty-state" id="emptyState" style="display: none;">
-    Здесь пока пусто.<br>Нажмите <b>•••</b> в правом верхнем углу, чтобы добавить.
+  <div class="empty-state" id="emptyState" style="display: none;">Здесь пока пусто. Нажмите «•••» сверху, чтобы добавить.</div>
+
+  <div class="workspace" id="workspaceContainer">
+    <div class="format-bar">
+      <span class="format-label">Формат заметки:</span>
+      <select class="format-select" id="wsFormatSelect" onchange="changeNoteFormat(this.value)">
+        <option value="text">📝 Текст</option>
+        <option value="table">📊 Таблица</option>
+        <option value="photo">🖼️ Фото</option>
+        <option value="files">📎 Файлы</option>
+        <option value="hybrid">🧩 Гибрид (всё сразу)</option>
+      </select>
+    </div>
+
+    <div class="ws-block" id="blockText">
+      <div class="ws-block-title">Текст</div>
+      <textarea class="note-textarea" id="wsTextInput" placeholder="Введите текст заметки..."></textarea>
+    </div>
+
+    <div class="ws-block" id="blockTable">
+      <div class="ws-block-title">Таблица</div>
+      <div class="table-wrap">
+        <table class="custom-table" id="wsTableEl"></table>
+      </div>
+      <div class="table-actions">
+        <button class="small-btn" onclick="addTableRow()">+ Строка</button>
+        <button class="small-btn" onclick="addTableCol()">+ Столбец</button>
+        <button class="small-btn danger" onclick="delTableRow()">− Строка</button>
+        <button class="small-btn danger" onclick="delTableCol()">− Столбец</button>
+      </div>
+    </div>
+
+    <div class="ws-block" id="blockPhoto">
+      <div class="ws-block-title">Фотографии</div>
+      <div class="media-grid" id="wsPhotoGrid"></div>
+      <input type="file" id="wsPhotoInput" accept="image/*" multiple style="display:none" onchange="handleAddPhotos(event)">
+      <button class="small-btn" onclick="document.getElementById('wsPhotoInput').click()">+ Добавить фото</button>
+    </div>
+
+    <div class="ws-block" id="blockFiles">
+      <div class="ws-block-title">Файлы</div>
+      <div class="file-list" id="wsFileList"></div>
+      <input type="file" id="wsFileInput" multiple style="display:none" onchange="handleAddFiles(event)">
+      <button class="small-btn" onclick="document.getElementById('wsFileInput').click()">+ Прикрепить файл</button>
+    </div>
   </div>
 
-  <!-- Рабочее пространство заметки -->
-  <div class="workspace" id="workspace"></div>
+  <div class="sheet-overlay" id="sheetOverlay" onclick="closeMenu(event)">
+    <div class="sheet">
+      <div class="sheet-group" id="sheetActions"></div>
+      <button class="sheet-btn cancel" onclick="closeMenu()">Отмена</button>
+    </div>
+  </div>
 
-  <!-- Модалка создания / редактирования раздела или подраздела -->
   <div class="modal-overlay" id="itemModalOverlay">
     <div class="modal">
       <h3 id="itemModalTitle">Новый раздел</h3>
       
-      <div class="avatar-picker">
-        <div class="avatar-preview" id="avatarPreview">📁</div>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <div class="avatar" id="modalAvatarPreview" onclick="document.getElementById('modalAvatarInput').click()" style="width:54px; height:54px;">📁</div>
         <div style="flex:1;">
-          <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
-          <button type="button" class="mini-btn accent" onclick="document.getElementById('avatarFileInput').click()">Выбрать фото</button>
-          <button type="button" class="mini-btn danger" id="clearAvatarBtn" style="display:none; margin-left:4px;" onclick="clearAvatar()">Убрать</button>
+          <button class="small-btn" onclick="document.getElementById('modalAvatarInput').click()">Выбрать фото</button>
+          <button class="small-btn danger" id="removeAvatarBtn" style="display:none; margin-left:4px;" onclick="clearModalAvatar()">✕</button>
+          <input type="file" id="modalAvatarInput" accept="image/*" style="display:none" onchange="handleModalAvatar(event)">
         </div>
       </div>
+
+      <div class="color-section-label">Цвет фона иконки:</div>
+      <div class="color-picker-row" id="colorPickerRow"></div>
 
       <input type="text" id="inputTitle" placeholder="Название">
       <input type="text" id="inputDesc" placeholder="Пояснение (к чему относится)">
 
-      <!-- Переключатель для раздела: с подразделами или сразу заметка -->
-      <div class="switch-row" id="directModeRow">
-        <div class="switch-label">
-          Сразу заметка (без подразделов)
-          <small>Открывать контент сразу при нажатии на раздел</small>
-        </div>
-        <input type="checkbox" id="directModeCheck" style="width:22px; height:22px; accent-color: var(--accent);" onchange="toggleFormatSelectorInModal()">
+      <div class="switch-row" id="directNoteRow">
+        <span>Сразу заметка (без подразделов)</span>
+        <input type="checkbox" id="inputDirectNote" onchange="toggleFormatRow()">
       </div>
 
-      <!-- Выбор формата -->
-      <div id="modalFormatBlock">
-        <div style="font-size:13px; color:var(--text-sub); margin-bottom:8px;">Формат содержимого:</div>
-        <div class="format-grid" id="modalFormatGrid"></div>
+      <div id="formatSelectRow">
+        <select id="inputFormat">
+          <option value="text">Формат: 📝 Текст</option>
+          <option value="table">Формат: 📊 Таблица</option>
+          <option value="photo">Формат: 🖼️ Фото</option>
+          <option value="files">Формат: 📎 Файлы</option>
+          <option value="hybrid">Формат: 🧩 Гибрид</option>
+        </select>
       </div>
 
       <div class="modal-buttons">
         <button class="btn-cancel" onclick="closeItemModal()">Отмена</button>
-        <button class="btn-save" onclick="saveItem()">Сохранить</button>
+        <button class="btn-save" onclick="saveItemModal()">Сохранить</button>
       </div>
     </div>
   </div>
 
-  <!-- Модалка смены формата в любой момент -->
-  <div class="modal-overlay" id="formatModalOverlay">
+  <div class="modal-overlay" id="trashModalOverlay">
     <div class="modal">
-      <h3>Изменить формат</h3>
-      <p style="font-size:13px; color:var(--text-sub); text-align:center; margin-top:0;">
-        Ваши уже добавленные данные не удалятся при переключении.
-      </p>
-      <div class="format-grid" id="switchFormatGrid"></div>
+      <h3>🗑️ Корзина</h3>
+      <div id="trashList" style="max-height: 300px; overflow-y: auto; margin-bottom: 12px;"></div>
       <div class="modal-buttons">
-        <button class="btn-cancel" onclick="closeFormatModal()">Закрыть</button>
+        <button class="btn-cancel" onclick="closeTrashModal()">Закрыть</button>
+        <button class="btn-save" style="background: var(--danger);" onclick="emptyTrash()">Очистить</button>
       </div>
     </div>
   </div>
 
-  <!-- Модалка резервного копирования -->
   <div class="modal-overlay" id="backupModalOverlay">
     <div class="modal">
-      <h3>Резервная копия</h3>
-      <p style="font-size:13px; color:var(--text-sub); line-height:1.4; margin-top:0;">
-        Сохраните все разделы, таблицы, фото и файлы в один файл, чтобы не потерять при очистке Safari или переносе на другой телефон.
+      <h3>💾 Резервная копия</h3>
+      <p style="font-size:14px; color:var(--text-sub); margin-top:0; line-height:1.4;">
+        Сохраните файл со всеми разделами, таблицами, фото и корзиной или восстановите из ранее сохранённого файла:
       </p>
-      <button class="btn-save" style="width:100%; padding:12px; border:none; border-radius:10px; font-size:15px; font-weight:600; margin-bottom:10px; cursor:pointer;" onclick="exportBackup()">⬇️ Скачать копию (.json)</button>
-      <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackup(event)">
-      <button class="btn-cancel" style="width:100%; padding:12px; border:none; border-radius:10px; font-size:15px; font-weight:600; margin-bottom:10px; cursor:pointer;" onclick="document.getElementById('importFileInput').click()">⬆️ Восстановить из файла</button>
-      <button class="btn-cancel" style="width:100%; padding:10px; border:none; border-radius:10px; font-size:14px; background:transparent; color:var(--text-sub); cursor:pointer;" onclick="document.getElementById('backupModalOverlay').style.display='none'">Закрыть</button>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+        <button class="btn-save" style="padding:12px; border-radius:10px; border:none; font-size:16px;" onclick="exportBackupFile()">⬇️ Скачать бэкап (.json)</button>
+        <button class="small-btn" style="padding:12px; font-size:16px;" onclick="document.getElementById('importFileInput').click()">⬆️ Загрузить из файла</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importBackupFile(event)">
+      </div>
+      <div class="modal-buttons">
+        <button class="btn-cancel" onclick="closeBackupModal()">Закрыть</button>
+      </div>
     </div>
   </div>
 
-  <!-- Лайтбокс для фото -->
-  <div class="lightbox" id="lightbox" onclick="this.style.display='none'">
-    <img id="lightboxImg" src="" alt="">
+  <div class="undo-toast" id="undoToast">
+    <span id="undoText">Действие выполнено</span>
+    <button class="undo-btn" onclick="triggerUndo()">Отменить</button>
   </div>
 
-  <!-- Скрытые инпуты для загрузки фото и файлов внутрь заметки -->
-  <input type="file" id="notePhotoInput" accept="image/*" multiple style="display:none;" onchange="handleNotePhotos(event)">
-  <input type="file" id="noteFileInput" multiple style="display:none;" onchange="handleNoteFiles(event)">
+  <div class="lightbox" id="lightbox" onclick="this.style.display='none'">
+    <img id="lightboxImg" src="">
+  </div>
 
   <script>
-    const FORMATS = [
-      { id: 'text', icon: '📝', name: 'Текст', desc: 'Обычные заметки и ссылки' },
-      { id: 'table', icon: '📊', name: 'Таблица', desc: 'Строки и столбцы' },
-      { id: 'photos', icon: '🖼️', name: 'Фото', desc: 'Галерея изображений' },
-      { id: 'files', icon: '📎', name: 'Файлы', desc: 'Документы и вложения' },
-      { id: 'hybrid', icon: '🧩', name: 'Гибрид', desc: 'Текст + Таблица + Фото + Файлы', full: true }
-    ];
+    const COLORS = ['#2c2c2e', '#0a84ff', '#30d158', '#ff9f0a', '#ff453a', '#bf5af2', '#ff375f', '#64d2ff'];
+    const FORMAT_NAMES = { text: '📝 Текст', table: '📊 Таблица', photo: '🖼️ Фото', files: '📎 Файлы', hybrid: '🧩 Гибрид' };
 
-    let appData = JSON.parse(localStorage.getItem('myTgNotesData_v2')) || migrateOldData();
+    // Состояние приложения (подтягивает данные из v2 или старой версии)
+    let state = JSON.parse(localStorage.getItem('myNotesPro_v2')) || migrateOldData();
+    if (!state.sections) state.sections = [];
+    if (!state.trash) state.trash = [];
+
     let currentSectionId = null;
     let currentSubId = null;
     let isEditMode = false;
+    let searchQuery = '';
+    let editingItemId = null;
+    let modalAvatarBase64 = null;
+    let modalSelectedColor = COLORS[1];
 
-    let editingId = null;
-    let tempAvatar = null;
-    let selectedFormat = 'text';
+    let undoSnapshot = null;
+    let undoTimer = null;
 
     function migrateOldData() {
       const old = JSON.parse(localStorage.getItem('myTgNotesData'));
-      if (!old) return [];
-      return old.map(sec => ({
-        id: sec.id,
-        title: sec.title,
-        desc: sec.desc || '',
-        avatar: sec.avatar || null,
-        isDirect: false,
-        format: 'text',
-        data: createEmptyContent(),
-        subs: (sec.subs || []).map(sub => ({
-          id: sub.id,
-          title: sub.title,
-          desc: sub.desc || '',
-          avatar: sub.avatar || null,
-          format: 'text',
-          data: {
-            text: sub.content || '',
-            table: [['Колонка 1', 'Колонка 2'], ['', '']],
-            photos: [],
-            files: []
-          }
+      if (!old || !Array.isArray(old)) return { sections: [], trash: [] };
+      return {
+        trash: [],
+        sections: old.map(s => ({
+          id: s.id,
+          title: s.title,
+          desc: s.desc || '',
+          color: s.color || '#0a84ff',
+          avatar: s.avatar || null,
+          pinned: s.pinned || false,
+          isDirectNote: s.isDirectNote || false,
+          format: s.format || 'text',
+          noteData: s.noteData || createEmptyNoteData(s.content || ''),
+          subs: (s.subs || []).map(sb => ({
+            id: sb.id,
+            title: sb.title,
+            desc: sb.desc || '',
+            color: sb.color || '#2c2c2e',
+            avatar: sb.avatar || null,
+            pinned: sb.pinned || false,
+            format: sb.format || 'text',
+            noteData: sb.noteData || createEmptyNoteData(sb.content || '')
+          }))
         }))
-      }));
+      };
     }
 
-    function createEmptyContent() {
+    function createEmptyNoteData(initialText = '') {
       return {
-        text: '',
+        text: initialText,
         table: [['Заголовок 1', 'Заголовок 2'], ['', '']],
         photos: [],
         files: []
       };
     }
 
-    function ensureDataShape(item) {
-      if (!item.format) item.format = 'text';
-      if (!item.data) item.data = createEmptyContent();
-      if (typeof item.data.text !== 'string') item.data.text = '';
-      if (!Array.isArray(item.data.table) || item.data.table.length === 0) {
-        item.data.table = [['Заголовок 1', 'Заголовок 2'], ['', '']];
-      }
-      if (!Array.isArray(item.data.photos)) item.data.photos = [];
-      if (!Array.isArray(item.data.files)) item.data.files = [];
+    function saveLocal() {
+      localStorage.setItem('myNotesPro_v2', JSON.stringify(state));
     }
 
-    function saveData() {
-      try {
-        localStorage.setItem('myTgNotesData_v2', JSON.stringify(appData));
-      } catch (e) {
-        alert('Память браузера заполнена! Удалите лишние фото/файлы или скачайте резервную копию.');
-      }
+    function saveUndo(label) {
+      undoSnapshot = JSON.parse(JSON.stringify(state));
+      const toast = document.getElementById('undoToast');
+      document.getElementById('undoText').textContent = label;
+      toast.style.display = 'flex';
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => { toast.style.display = 'none'; undoSnapshot = null; }, 6000);
     }
 
-    function getActiveNoteObj() {
-      if (!currentSectionId) return null;
-      const sec = appData.find(s => s.id === currentSectionId);
-      if (!sec) return null;
-      if (sec.isDirect) return sec;
-      if (currentSubId) return (sec.subs || []).find(sb => sb.id === currentSubId);
-      return null;
+    function triggerUndo() {
+      if (!undoSnapshot) return;
+      state = undoSnapshot;
+      undoSnapshot = null;
+      document.getElementById('undoToast').style.display = 'none';
+      saveLocal();
+      render();
     }
 
+    // --- РЕНДЕР ИНТЕРФЕЙСА ---
     function render() {
       const listEl = document.getElementById('listContainer');
-      const wsEl = document.getElementById('workspace');
+      const wsEl = document.getElementById('workspaceContainer');
       const emptyEl = document.getElementById('emptyState');
       const backBtn = document.getElementById('backBtn');
-      const titleEl = document.getElementById('headerTitle');
+      const headerTitle = document.getElementById('headerTitle');
+      const searchWrap = document.getElementById('searchWrap');
+      const doneEditBtn = document.getElementById('doneEditBtn');
+      const moreBtn = document.getElementById('moreBtn');
 
-      const activeNote = getActiveNoteObj();
+      doneEditBtn.style.display = isEditMode ? 'block' : 'none';
+      moreBtn.style.display = isEditMode ? 'none' : 'flex';
 
-      // Режим отображения самой заметки (либо подраздел, либо раздел без подразделов)
-      if (activeNote) {
-        toggleEditMode(false, true);
-        ensureDataShape(activeNote);
-        titleEl.textContent = activeNote.title;
-        backBtn.style.display = 'flex';
+      const activeNoteObj = getActiveNoteObject();
+      if (activeNoteObj && !searchQuery) {
+        searchWrap.style.display = 'none';
         listEl.style.display = 'none';
         emptyEl.style.display = 'none';
-        wsEl.style.display = 'flex';
-        renderWorkspace(activeNote);
+        wsEl.style.display = 'block';
+        backBtn.style.display = 'flex';
+        headerTitle.textContent = activeNoteObj.title;
+        renderWorkspace(activeNoteObj);
         return;
       }
 
-      // Режим списка (Разделы или Подразделы)
       wsEl.style.display = 'none';
       listEl.style.display = 'block';
-      listEl.innerHTML = '';
 
-      let items = [];
-      if (!currentSectionId) {
-        titleEl.textContent = 'Разделы';
+      if (searchQuery.trim() !== '') {
         backBtn.style.display = 'none';
-        items = appData;
+        headerTitle.textContent = 'Поиск';
+        searchWrap.style.display = 'block';
+        renderSearchResults();
+        return;
+      }
+
+      searchWrap.style.display = currentSectionId ? 'none' : 'block';
+      let items = [];
+
+      if (!currentSectionId) {
+        backBtn.style.display = 'none';
+        headerTitle.textContent = 'Разделы';
+        items = state.sections;
       } else {
-        const sec = appData.find(s => s.id === currentSectionId);
-        titleEl.textContent = sec.title;
+        const sec = state.sections.find(s => s.id === currentSectionId);
+        if (!sec) { currentSectionId = null; return render(); }
         backBtn.style.display = 'flex';
+        headerTitle.textContent = sec.title;
         items = sec.subs || [];
       }
 
-      emptyEl.style.display = items.length === 0 ? 'block' : 'none';
+      // Закреплённые всегда сверху
+      const sortedItems = [...items].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
-      items.forEach(item => {
+      listEl.innerHTML = '';
+      emptyEl.textContent = 'Здесь пока пусто. Нажмите «•••» сверху, чтобы добавить.';
+      emptyEl.style.display = sortedItems.length === 0 ? 'block' : 'none';
+
+      sortedItems.forEach(item => {
         const li = document.createElement('li');
-        li.className = 'list-item';
+        li.className = 'list-item' + (item.pinned ? ' pinned' : '');
 
         const avatarHtml = item.avatar
-          ? `<img src="${item.avatar}" alt="">`
+          ? `<img src="${item.avatar}">`
           : escapeHtml((Array.from(item.title.trim())[0] || '📁').toUpperCase());
 
-        let badgeHtml = '';
-        if (currentSectionId || item.isDirect) {
-          const fmt = FORMATS.find(f => f.id === (item.format || 'text'));
-          if (fmt) badgeHtml = `<span class="format-badge">${fmt.icon} ${fmt.name}</span>`;
-        }
+        const showBadge = currentSectionId || item.isDirectNote;
+        const badgeHtml = showBadge ? `<span class="badge-type">${FORMAT_NAMES[item.format || 'text']}</span>` : '';
 
         li.innerHTML = `
-          <div class="avatar" onclick="openItem('${item.id}')">${avatarHtml}</div>
+          <div class="avatar" style="background:${item.color || '#2c2c2e'}" onclick="openItem('${item.id}')">${avatarHtml}</div>
           <div class="item-content" onclick="openItem('${item.id}')">
             <div class="item-title-row">
               <div class="item-title">${escapeHtml(item.title)}</div>
               ${badgeHtml}
             </div>
-            <div class="item-desc">${escapeHtml(item.desc || (item.isDirect ? 'Заметка' : 'Нет описания'))}</div>
+            <div class="item-desc">${escapeHtml(item.desc || 'Нет описания')}</div>
           </div>
-          <div class="item-actions">
-            <button class="action-btn edit" onclick="openItemModal('${item.id}')" title="Изменить">✏️</button>
-            <button class="action-btn delete" onclick="deleteItem('${item.id}')" title="Удалить">🗑️</button>
-          </div>
+          ${!isEditMode && item.pinned ? '<span class="pin-icon" title="Закреплено">📌</span>' : ''}
+          ${isEditMode ? `
+            <div class="edit-controls">
+              <button class="ctrl-btn ${item.pinned ? 'pinned-active' : ''}" onclick="togglePin('${item.id}')" title="${item.pinned ? 'Открепить' : 'Закрепить'}">📌</button>
+              <button class="ctrl-btn" onclick="moveItem('${item.id}', -1)" title="Выше">↑</button>
+              <button class="ctrl-btn" onclick="moveItem('${item.id}', 1)" title="Ниже">↓</button>
+              <button class="ctrl-btn accent" onclick="openItemModal('${item.id}')" title="Изменить">✏️</button>
+              <button class="ctrl-btn danger" onclick="deleteItem('${item.id}')" title="Удалить">🗑️</button>
+            </div>
+          ` : ''}
         `;
         listEl.appendChild(li);
       });
     }
 
-    function renderWorkspace(noteObj) {
-      const ws = document.getElementById('workspace');
-      const fmt = FORMATS.find(f => f.id === noteObj.format) || FORMATS[0];
-      const f = noteObj.format;
-
-      let html = `
-        <div class="format-bar">
-          <span>Формат: <strong style="color:#fff;">${fmt.icon} ${fmt.name}</strong></span>
-          <button class="format-change-btn" onclick="openFormatModal()">Изменить формат</button>
-        </div>
-      `;
-
-      // Блок ТЕКСТ
-      if (f === 'text' || f === 'hybrid') {
-        html += `
-          <div class="block-card">
-            <div class="block-header"><span>📝 Текст</span></div>
-            <textarea class="note-textarea" id="wsTextInput" placeholder="Введите текст, списки или ссылки...">${escapeHtml(noteObj.data.text)}</textarea>
-          </div>
-        `;
-      }
-
-      // Блок ТАБЛИЦА
-      if (f === 'table' || f === 'hybrid') {
-        let rowsHtml = '';
-        noteObj.data.table.forEach((row, rIdx) => {
-          rowsHtml += '<tr>';
-          row.forEach((cell, cIdx) => {
-            rowsHtml += `<td><input type="text" value="${escapeHtml(cell)}" oninput="updateTableCell(${rIdx}, ${cIdx}, this.value)" placeholder="..."></td>`;
-          });
-          rowsHtml += '</tr>';
-        });
-
-        html += `
-          <div class="block-card">
-            <div class="block-header"><span>📊 Таблица</span></div>
-            <div class="table-wrapper">
-              <table class="custom-table">${rowsHtml}</table>
-            </div>
-            <div class="table-controls">
-              <button class="mini-btn accent" onclick="addTableRow()">+ Строка</button>
-              <button class="mini-btn accent" onclick="addTableCol()">+ Столбец</button>
-              <button class="mini-btn danger" onclick="delTableRow()">− Строка</button>
-              <button class="mini-btn danger" onclick="delTableCol()">− Столбец</button>
-            </div>
-          </div>
-        `;
-      }
-
-      // Блок ФОТО
-      if (f === 'photos' || f === 'hybrid') {
-        let photosHtml = noteObj.data.photos.map((src, idx) => `
-          <div class="photo-item">
-            <img src="${src}" onclick="openLightbox('${src}')">
-            <button class="photo-del" onclick="deleteNotePhoto(${idx})">✕</button>
-          </div>
-        `).join('');
-
-        html += `
-          <div class="block-card">
-            <div class="block-header">
-              <span>🖼️ Фото (${noteObj.data.photos.length})</span>
-              <button class="mini-btn accent" onclick="document.getElementById('notePhotoInput').click()">+ Добавить фото</button>
-            </div>
-            ${noteObj.data.photos.length ? `<div class="photo-grid">${photosHtml}</div>` : `<div style="color:var(--text-sub); font-size:13px;">Нет добавленных фотографий</div>`}
-          </div>
-        `;
-      }
-
-      // Блок ФАЙЛЫ
-      if (f === 'files' || f === 'hybrid') {
-        let filesHtml = noteObj.data.files.map((file, idx) => `
-          <div class="file-row">
-            <div class="file-info" onclick="downloadNoteFile(${idx})">
-              <span style="font-size:22px;">📄</span>
-              <div style="min-width:0;">
-                <div class="file-name">${escapeHtml(file.name)}</div>
-                <div class="file-size">${escapeHtml(file.size)} • Нажмите, чтобы открыть/скачать</div>
-              </div>
-            </div>
-            <button class="mini-btn danger" onclick="deleteNoteFile(${idx})">🗑️</button>
-          </div>
-        `).join('');
-
-        html += `
-          <div class="block-card">
-            <div class="block-header">
-              <span>📎 Файлы (${noteObj.data.files.length})</span>
-              <button class="mini-btn accent" onclick="document.getElementById('noteFileInput').click()">+ Прикрепить файл</button>
-            </div>
-            ${noteObj.data.files.length ? `<div class="file-list">${filesHtml}</div>` : `<div style="color:var(--text-sub); font-size:13px;">Нет прикреплённых файлов (до 3 МБ на файл)</div>`}
-          </div>
-        `;
-      }
-
-      ws.innerHTML = html;
-
-      const textEl = document.getElementById('wsTextInput');
-      if (textEl) {
-        textEl.oninput = () => {
-          noteObj.data.text = textEl.value;
-          saveData();
-        };
-      }
+    function getActiveNoteObject() {
+      if (!currentSectionId) return null;
+      const sec = state.sections.find(s => s.id === currentSectionId);
+      if (!sec) return null;
+      if (sec.isDirectNote) return sec;
+      if (currentSubId) return (sec.subs || []).find(sb => sb.id === currentSubId);
+      return null;
     }
 
-    /* Операции с таблицей */
-    function updateTableCell(r, c, val) {
-      const note = getActiveNoteObj();
-      if (!note) return;
-      note.data.table[r][c] = val;
-      saveData();
-    }
-
-    function addTableRow() {
-      const note = getActiveNoteObj();
-      const cols = note.data.table[0].length;
-      note.data.table.push(new Array(cols).fill(''));
-      saveData();
-      renderWorkspace(note);
-    }
-
-    function addTableCol() {
-      const note = getActiveNoteObj();
-      note.data.table.forEach((row, i) => row.push(i === 0 ? `Колонка ${row.length + 1}` : ''));
-      saveData();
-      renderWorkspace(note);
-    }
-
-    function delTableRow() {
-      const note = getActiveNoteObj();
-      if (note.data.table.length <= 1) return;
-      note.data.table.pop();
-      saveData();
-      renderWorkspace(note);
-    }
-
-    function delTableCol() {
-      const note = getActiveNoteObj();
-      if (note.data.table[0].length <= 1) return;
-      note.data.table.forEach(row => row.pop());
-      saveData();
-      renderWorkspace(note);
-    }
-
-    /* Операции с фото внутри заметки */
-    function handleNotePhotos(e) {
-      const files = Array.from(e.target.files);
-      const note = getActiveNoteObj();
-      if (!files.length || !note) return;
-
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const maxDim = 900;
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-              else { w = Math.round(w * maxDim / h); h = maxDim; }
-            }
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            note.data.photos.push(canvas.toDataURL('image/jpeg', 0.75));
-            saveData();
-            renderWorkspace(note);
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-      e.target.value = '';
-    }
-
-    function deleteNotePhoto(idx) {
-      if (!confirm('Удалить это фото?')) return;
-      const note = getActiveNoteObj();
-      note.data.photos.splice(idx, 1);
-      saveData();
-      renderWorkspace(note);
-    }
-
-    function openLightbox(src) {
-      document.getElementById('lightboxImg').src = src;
-      document.getElementById('lightbox').style.display = 'flex';
-    }
-
-    /* Операции с файлами внутри заметки */
-    function handleNoteFiles(e) {
-      const files = Array.from(e.target.files);
-      const note = getActiveNoteObj();
-      if (!files.length || !note) return;
-
-      files.forEach(file => {
-        if (file.size > 3 * 1024 * 1024) {
-          alert(`Файл «${file.name}» больше 3 МБ. Браузер может не сохранить слишком большие файлы.`);
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = ev => {
-          note.data.files.push({
-            name: file.name,
-            size: formatBytes(file.size),
-            dataUrl: ev.target.result
-          });
-          saveData();
-          renderWorkspace(note);
-        };
-        reader.readAsDataURL(file);
-      });
-      e.target.value = '';
-    }
-
-    function downloadNoteFile(idx) {
-      const note = getActiveNoteObj();
-      const f = note.data.files[idx];
-      const a = document.createElement('a');
-      a.href = f.dataUrl;
-      a.download = f.name;
-      a.click();
-    }
-
-    function deleteNoteFile(idx) {
-      if (!confirm('Удалить этот файл?')) return;
-      const note = getActiveNoteObj();
-      note.data.files.splice(idx, 1);
-      saveData();
-      renderWorkspace(note);
-    }
-
-    function formatBytes(bytes) {
-      if (bytes < 1024) return bytes + ' Б';
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' КБ';
-      return (bytes / (1024 * 1024)).toFixed(1) + ' МБ';
-    }
-
-    /* Навигация */
     function openItem(id) {
       if (isEditMode) return;
       if (!currentSectionId) {
@@ -1121,7 +975,6 @@
     }
 
     function goBack() {
-      toggleEditMode(false, true);
       if (currentSubId) {
         currentSubId = null;
       } else if (currentSectionId) {
@@ -1130,300 +983,619 @@
       render();
     }
 
-    /* Меню трёх точек */
-    function toggleMenu() {
-      const overlay = document.getElementById('dropdownOverlay');
-      if (overlay.style.display === 'block') {
-        closeMenu();
+    // --- ПОИСК ---
+    function handleSearch(val) {
+      searchQuery = val;
+      document.getElementById('searchClearBtn').style.display = val ? 'flex' : 'none';
+      render();
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('searchClearBtn').style.display = 'none';
+      render();
+    }
+
+    function highlightMatch(text, query) {
+      const safeText = escapeHtml(text || '');
+      if (!query) return safeText;
+      const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedQ})`, 'gi');
+      return safeText.replace(regex, '<span class="hl">$1</span>');
+    }
+
+    function renderSearchResults() {
+      const listEl = document.getElementById('listContainer');
+      const emptyEl = document.getElementById('emptyState');
+      const q = searchQuery.toLowerCase().trim();
+      const results = [];
+
+      state.sections.forEach(sec => {
+        if (matchItem(sec, q)) {
+          results.push({ type: 'section', sec, item: sec, path: 'Раздел' });
+        }
+        (sec.subs || []).forEach(sub => {
+          if (matchItem(sub, q)) {
+            results.push({ type: 'sub', sec, item: sub, path: `Раздел: ${sec.title}` });
+          }
+        });
+      });
+
+      listEl.innerHTML = '';
+      if (results.length === 0) {
+        emptyEl.textContent = 'Ничего не найдено';
+        emptyEl.style.display = 'block';
         return;
       }
-      const menu = document.getElementById('dropdownMenu');
-      const activeNote = getActiveNoteObj();
+      emptyEl.style.display = 'none';
 
-      if (activeNote) {
-        menu.innerHTML = `
-          <button class="dropdown-item" onclick="closeMenu(); openFormatModal()">
-            <span>Изменить формат</span><span>🧩</span>
-          </button>
-          <button class="dropdown-item" onclick="closeMenu(); openItemModal('${activeNote.id}')">
-            <span>Изменить название/описание</span><span>✏️</span>
-          </button>
-          <button class="dropdown-item danger" onclick="closeMenu(); deleteItem('${activeNote.id}')">
-            <span>Удалить</span><span>🗑️</span>
-          </button>
+      results.forEach(res => {
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        const avatarHtml = res.item.avatar
+          ? `<img src="${res.item.avatar}">`
+          : escapeHtml((Array.from(res.item.title.trim())[0] || '🔍').toUpperCase());
+
+        const snippet = getSearchSnippet(res.item, q);
+
+        li.innerHTML = `
+          <div class="avatar" style="background:${res.item.color || '#2c2c2e'}">${avatarHtml}</div>
+          <div class="item-content">
+            <div class="item-title-row">
+              <div class="item-title">${highlightMatch(res.item.title, searchQuery.trim())}</div>
+              <span class="badge-type">${escapeHtml(res.path)}</span>
+            </div>
+            <div class="item-desc">${highlightMatch(snippet, searchQuery.trim())}</div>
+          </div>
         `;
-      } else {
-        const addLabel = currentSectionId ? 'Добавить подраздел' : 'Добавить раздел';
-        menu.innerHTML = `
-          <button class="dropdown-item" onclick="closeMenu(); openItemModal()">
-            <span>${addLabel}</span><span>➕</span>
-          </button>
-          <button class="dropdown-item" onclick="closeMenu(); toggleEditMode(true)">
-            <span>Изменить / Удалить</span><span>✏️</span>
-          </button>
-          <button class="dropdown-item" onclick="closeMenu(); document.getElementById('backupModalOverlay').style.display='flex'">
-            <span>Резервная копия</span><span>💾</span>
-          </button>
-        `;
+        li.onclick = () => {
+          clearSearch();
+          currentSectionId = res.sec.id;
+          currentSubId = res.type === 'sub' ? res.item.id : null;
+          render();
+        };
+        listEl.appendChild(li);
+      });
+    }
+
+    function matchItem(item, q) {
+      if ((item.title || '').toLowerCase().includes(q)) return true;
+      if ((item.desc || '').toLowerCase().includes(q)) return true;
+      const nd = item.noteData;
+      if (!nd) return false;
+      if ((nd.text || '').toLowerCase().includes(q)) return true;
+      if (nd.table && nd.table.some(row => row.some(cell => (cell || '').toLowerCase().includes(q)))) return true;
+      if (nd.files && nd.files.some(f => (f.name || '').toLowerCase().includes(q))) return true;
+      return false;
+    }
+
+    function getSearchSnippet(item, q) {
+      if ((item.desc || '').toLowerCase().includes(q)) return item.desc;
+      const nd = item.noteData;
+      if (nd) {
+        if ((nd.text || '').toLowerCase().includes(q)) {
+          const idx = nd.text.toLowerCase().indexOf(q);
+          const start = Math.max(0, idx - 20);
+          return (start > 0 ? '...' : '') + nd.text.slice(start, start + 70);
+        }
+        if (nd.table) {
+          for (const row of nd.table) {
+            for (const cell of row) {
+              if ((cell || '').toLowerCase().includes(q)) return 'Таблица: ' + cell;
+            }
+          }
+        }
+        if (nd.files) {
+          const f = nd.files.find(file => (file.name || '').toLowerCase().includes(q));
+          if (f) return 'Файл: ' + f.name;
+        }
       }
-      overlay.style.display = 'block';
+      return item.desc || 'Открыть';
     }
 
-    function closeMenu() {
-      document.getElementById('dropdownOverlay').style.display = 'none';
+    // --- РАБОЧАЯ ЗОНА ЗАМЕТКИ ---
+    function renderWorkspace(obj) {
+      if (!obj.noteData) obj.noteData = createEmptyNoteData();
+      const fmt = obj.format || 'text';
+      document.getElementById('wsFormatSelect').value = fmt;
+
+      document.getElementById('blockText').style.display = (fmt === 'text' || fmt === 'hybrid') ? 'block' : 'none';
+      document.getElementById('blockTable').style.display = (fmt === 'table' || fmt === 'hybrid') ? 'block' : 'none';
+      document.getElementById('blockPhoto').style.display = (fmt === 'photo' || fmt === 'hybrid') ? 'block' : 'none';
+      document.getElementById('blockFiles').style.display = (fmt === 'files' || fmt === 'hybrid') ? 'block' : 'none';
+
+      const textEl = document.getElementById('wsTextInput');
+      textEl.value = obj.noteData.text || '';
+      textEl.oninput = () => {
+        obj.noteData.text = textEl.value;
+        saveLocal();
+      };
+
+      renderTable(obj);
+      renderPhotos(obj);
+      renderFiles(obj);
     }
 
-    function toggleEditMode(enable, silent = false) {
-      isEditMode = enable;
-      document.body.classList.toggle('edit-mode', enable);
-      document.getElementById('doneEditBtn').style.display = enable ? 'inline-block' : 'none';
-      document.getElementById('moreBtn').style.display = enable ? 'none' : 'flex';
-      if (!silent) render();
+    function changeNoteFormat(newFmt) {
+      const obj = getActiveNoteObject();
+      if (!obj) return;
+      saveUndo('Формат изменён');
+      obj.format = newFmt;
+      saveLocal();
+      renderWorkspace(obj);
     }
 
-    /* Модалка добавления / редактирования */
-    function renderFormatOptions(containerId, currentFmt, onSelectCallback) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = FORMATS.map(f => `
-        <button type="button" class="format-option ${f.full ? 'full-width' : ''} ${currentFmt === f.id ? 'selected' : ''}" onclick="${onSelectCallback}('${f.id}')">
-          <strong>${f.icon} ${f.name}</strong>
-          <span>${f.desc}</span>
-        </button>
-      `).join('');
+    function renderTable(obj) {
+      const tbl = document.getElementById('wsTableEl');
+      if (!obj.noteData.table || !obj.noteData.table.length) {
+        obj.noteData.table = [['Колонка 1', 'Колонка 2'], ['', '']];
+      }
+      tbl.innerHTML = '';
+      obj.noteData.table.forEach((row, rIdx) => {
+        const tr = document.createElement('tr');
+        row.forEach((cell, cIdx) => {
+          const td = document.createElement('td');
+          const inp = document.createElement('input');
+          inp.value = cell;
+          inp.placeholder = rIdx === 0 ? 'Заголовок' : '...';
+          inp.oninput = () => {
+            obj.noteData.table[rIdx][cIdx] = inp.value;
+            saveLocal();
+          };
+          td.appendChild(inp);
+          tr.appendChild(td);
+        });
+        tbl.appendChild(tr);
+      });
     }
 
-    function selectModalFormat(fmtId) {
-      selectedFormat = fmtId;
-      renderFormatOptions('modalFormatGrid', selectedFormat, 'selectModalFormat');
+    function addTableRow() {
+      const obj = getActiveNoteObject();
+      const cols = obj.noteData.table[0].length;
+      obj.noteData.table.push(new Array(cols).fill(''));
+      saveLocal(); renderTable(obj);
     }
 
-    function toggleFormatSelectorInModal() {
-      const isDirect = document.getElementById('directModeCheck').checked;
-      const showFormat = currentSectionId !== null || isDirect;
-      document.getElementById('modalFormatBlock').style.display = showFormat ? 'block' : 'none';
+    function delTableRow() {
+      const obj = getActiveNoteObject();
+      if (obj.noteData.table.length > 1) {
+        saveUndo('Строка удалена');
+        obj.noteData.table.pop();
+        saveLocal(); renderTable(obj);
+      }
     }
 
-    function openItemModal(id = null) {
-      editingId = id;
+    function addTableCol() {
+      const obj = getActiveNoteObject();
+      obj.noteData.table.forEach(r => r.push(''));
+      saveLocal(); renderTable(obj);
+    }
+
+    function delTableCol() {
+      const obj = getActiveNoteObject();
+      if (obj.noteData.table[0].length > 1) {
+        saveUndo('Столбец удалён');
+        obj.noteData.table.forEach(r => r.pop());
+        saveLocal(); renderTable(obj);
+      }
+    }
+
+    function renderPhotos(obj) {
+      const grid = document.getElementById('wsPhotoGrid');
+      grid.innerHTML = '';
+      (obj.noteData.photos || []).forEach((src, idx) => {
+        const div = document.createElement('div');
+        div.className = 'media-thumb';
+        div.innerHTML = `<img src="${src}" onclick="openLightbox('${src}')"><button class="media-del" onclick="deletePhoto(${idx})">✕</button>`;
+        grid.appendChild(div);
+      });
+    }
+
+    function handleAddPhotos(e) {
+      const obj = getActiveNoteObject();
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        compressImage(file, 800, 0.75, base64 => {
+          obj.noteData.photos.push(base64);
+          saveLocal(); renderPhotos(obj);
+        });
+      });
+      e.target.value = '';
+    }
+
+    function deletePhoto(idx) {
+      const obj = getActiveNoteObject();
+      saveUndo('Фото удалено');
+      obj.noteData.photos.splice(idx, 1);
+      saveLocal(); renderPhotos(obj);
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    function renderFiles(obj) {
+      const list = document.getElementById('wsFileList');
+      list.innerHTML = '';
+      (obj.noteData.files || []).forEach((f, idx) => {
+        const card = document.createElement('div');
+        card.className = 'file-card';
+        card.innerHTML = `
+          <span class="file-name">📄 ${escapeHtml(f.name)}</span>
+          <a href="${f.data}" download="${escapeHtml(f.name)}" class="small-btn" style="text-decoration:none;">Скачать</a>
+          <button class="small-btn danger" onclick="deleteFile(${idx})">✕</button>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function handleAddFiles(e) {
+      const obj = getActiveNoteObject();
+      Array.from(e.target.files).forEach(file => {
+        if (file.size > 4 * 1024 * 1024) {
+          alert(`Файл "${file.name}" больше 4 МБ и может не поместиться в память браузера.`);
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          obj.noteData.files.push({ name: file.name, data: ev.target.result });
+          saveLocal(); renderFiles(obj);
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    }
+
+    function deleteFile(idx) {
+      const obj = getActiveNoteObject();
+      saveUndo('Файл удалён');
+      obj.noteData.files.splice(idx, 1);
+      saveLocal(); renderFiles(obj);
+    }
+
+    // --- МЕНЮ ДЕЙСТВИЙ (•••) ---
+    function openMenu() {
+      const container = document.getElementById('sheetActions');
+      const activeObj = getActiveNoteObject();
+      let html = '';
+
+      if (activeObj) {
+        html += `<button class="sheet-btn" onclick="closeMenu(); openItemModal('${activeObj.id}', true)">✏️ Изменить название / цвет / фото</button>`;
+        html += `<button class="sheet-btn danger" onclick="closeMenu(); deleteItem('${activeObj.id}', true)">🗑️ Удалить в корзину</button>`;
+      } else {
+        const addLabel = currentSectionId ? '➕ Новый подраздел' : '➕ Новый раздел';
+        html += `<button class="sheet-btn" onclick="closeMenu(); openItemModal()">${addLabel}</button>`;
+        html += `<button class="sheet-btn" onclick="closeMenu(); toggleEditMode(true)">📌 Порядок, закрепление и правка</button>`;
+        if (!currentSectionId) {
+          html += `<button class="sheet-btn" onclick="closeMenu(); openTrashModal()">🗑️ Корзина (${state.trash.length})</button>`;
+          html += `<button class="sheet-btn" onclick="closeMenu(); openBackupModal()">💾 Резервная копия</button>`;
+        }
+      }
+
+      container.innerHTML = html;
+      document.getElementById('sheetOverlay').style.display = 'flex';
+    }
+
+    function closeMenu(e) {
+      if (!e || e.target.id === 'sheetOverlay') {
+        document.getElementById('sheetOverlay').style.display = 'none';
+      }
+    }
+
+    function toggleEditMode(val) {
+      isEditMode = val;
+      render();
+    }
+
+    // --- СОЗДАНИЕ / РЕДАКТИРОВАНИЕ ЭЛЕМЕНТА ---
+    function openItemModal(id = null, isCurrentActive = false) {
+      editingItemId = id;
+      const isSub = Boolean(currentSectionId) && !isCurrentActive;
       const modalTitle = document.getElementById('itemModalTitle');
-      const inputTitle = document.getElementById('inputTitle');
-      const inputDesc = document.getElementById('inputDesc');
-      const directRow = document.getElementById('directModeRow');
-      const directCheck = document.getElementById('directModeCheck');
-
-      // Если мы внутри заметки-раздела (isDirect), редактируем сам раздел
-      const activeNote = getActiveNoteObj();
-      const editingRootSection = !currentSectionId || (activeNote && activeNote.isDirect);
+      const titleInp = document.getElementById('inputTitle');
+      const descInp = document.getElementById('inputDesc');
+      const directRow = document.getElementById('directNoteRow');
+      const directChk = document.getElementById('inputDirectNote');
+      const formatSel = document.getElementById('inputFormat');
 
       if (id) {
-        modalTitle.textContent = editingRootSection ? 'Изменить раздел' : 'Изменить подраздел';
-        const item = editingRootSection
-          ? appData.find(s => s.id === id)
-          : appData.find(s => s.id === currentSectionId).subs.find(sb => sb.id === id);
+        const item = isCurrentActive
+          ? getActiveNoteObject()
+          : (currentSectionId ? state.sections.find(s => s.id === currentSectionId).subs.find(sb => sb.id === id) : state.sections.find(s => s.id === id));
 
-        inputTitle.value = item.title;
-        inputDesc.value = item.desc || '';
-        tempAvatar = item.avatar || null;
-        directRow.style.display = editingRootSection ? 'flex' : 'none';
-        directCheck.checked = !!item.isDirect;
-        selectedFormat = item.format || 'text';
+        modalTitle.textContent = 'Редактировать';
+        titleInp.value = item.title;
+        descInp.value = item.desc || '';
+        modalAvatarBase64 = item.avatar || null;
+        selectColor(item.color || '#0a84ff');
+
+        if (!currentSectionId || (isCurrentActive && state.sections.some(s => s.id === id))) {
+          directRow.style.display = 'flex';
+          directChk.checked = Boolean(item.isDirectNote);
+        } else {
+          directRow.style.display = 'none';
+        }
+        formatSel.value = item.format || 'text';
       } else {
-        modalTitle.textContent = currentSectionId ? 'Новый подраздел' : 'Новый раздел';
-        inputTitle.value = '';
-        inputDesc.value = '';
-        tempAvatar = null;
-        directRow.style.display = !currentSectionId ? 'flex' : 'none';
-        directCheck.checked = false;
-        selectedFormat = 'text';
+        modalTitle.textContent = isSub ? 'Новый подраздел' : 'Новый раздел';
+        titleInp.value = '';
+        descInp.value = '';
+        modalAvatarBase64 = null;
+        selectColor(isSub ? '#2c2c2e' : '#0a84ff');
+        directRow.style.display = isSub ? 'none' : 'flex';
+        directChk.checked = false;
+        formatSel.value = 'text';
       }
 
-      updateAvatarPreview();
-      renderFormatOptions('modalFormatGrid', selectedFormat, 'selectModalFormat');
-      toggleFormatSelectorInModal();
+      updateModalAvatarPreview();
+      toggleFormatRow();
       document.getElementById('itemModalOverlay').style.display = 'flex';
-      inputTitle.focus();
     }
 
     function closeItemModal() {
       document.getElementById('itemModalOverlay').style.display = 'none';
-      editingId = null;
+      editingItemId = null;
     }
 
-    function saveItem() {
+    function toggleFormatRow() {
+      const isSub = Boolean(currentSectionId) && !state.sections.some(s => s.id === editingItemId);
+      const show = isSub || document.getElementById('inputDirectNote').checked;
+      document.getElementById('formatSelectRow').style.display = show ? 'block' : 'none';
+    }
+
+    function renderColorPicker() {
+      const row = document.getElementById('colorPickerRow');
+      row.innerHTML = '';
+      COLORS.forEach(c => {
+        const dot = document.createElement('div');
+        dot.className = 'color-dot' + (c === modalSelectedColor ? ' active' : '');
+        dot.style.background = c;
+        dot.onclick = () => selectColor(c);
+        row.appendChild(dot);
+      });
+    }
+
+    function selectColor(c) {
+      modalSelectedColor = c;
+      renderColorPicker();
+      updateModalAvatarPreview();
+    }
+
+    function handleModalAvatar(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImage(file, 160, 0.8, base64 => {
+        modalAvatarBase64 = base64;
+        updateModalAvatarPreview();
+      });
+    }
+
+    function clearModalAvatar() {
+      modalAvatarBase64 = null;
+      updateModalAvatarPreview();
+    }
+
+    function updateModalAvatarPreview() {
+      const prev = document.getElementById('modalAvatarPreview');
+      const delBtn = document.getElementById('removeAvatarBtn');
+      prev.style.background = modalSelectedColor;
+      if (modalAvatarBase64) {
+        prev.innerHTML = `<img src="${modalAvatarBase64}">`;
+        delBtn.style.display = 'inline-block';
+      } else {
+        prev.innerHTML = '📁';
+        delBtn.style.display = 'none';
+      }
+    }
+
+    function saveItemModal() {
       const title = document.getElementById('inputTitle').value.trim();
       const desc = document.getElementById('inputDesc').value.trim();
-      const isDirect = document.getElementById('directModeCheck').checked;
+      const isDirect = document.getElementById('inputDirectNote').checked;
+      const fmt = document.getElementById('inputFormat').value;
 
-      if (!title) {
-        alert('Введите название!');
-        return;
-      }
+      if (!title) return alert('Введите название!');
 
-      const activeNote = getActiveNoteObj();
-      const editingRootSection = !currentSectionId || (activeNote && activeNote.isDirect);
-
-      if (editingRootSection) {
-        if (editingId) {
-          const item = appData.find(s => s.id === editingId);
-          item.title = title;
-          item.desc = desc;
-          item.avatar = tempAvatar;
-          item.isDirect = isDirect;
-          item.format = selectedFormat;
-          ensureDataShape(item);
-          if (!isDirect && currentSectionId === item.id) {
-            // Переключили из заметки обратно в обычный раздел с подразделами
-          }
+      if (!currentSectionId || state.sections.some(s => s.id === editingItemId)) {
+        if (editingItemId) {
+          const sec = state.sections.find(s => s.id === editingItemId);
+          sec.title = title; sec.desc = desc; sec.color = modalSelectedColor;
+          sec.avatar = modalAvatarBase64; sec.isDirectNote = isDirect; sec.format = fmt;
         } else {
-          appData.push({
+          state.sections.push({
             id: Date.now().toString(),
-            title,
-            desc,
-            avatar: tempAvatar,
-            isDirect,
-            format: selectedFormat,
-            data: createEmptyContent(),
+            title, desc,
+            color: modalSelectedColor,
+            avatar: modalAvatarBase64,
+            pinned: false,
+            isDirectNote: isDirect,
+            format: fmt,
+            noteData: createEmptyNoteData(),
             subs: []
           });
         }
       } else {
-        const sec = appData.find(s => s.id === currentSectionId);
-        if (editingId) {
-          const sub = sec.subs.find(sb => sb.id === editingId);
-          sub.title = title;
-          sub.desc = desc;
-          sub.avatar = tempAvatar;
-          sub.format = selectedFormat;
-          ensureDataShape(sub);
+        const sec = state.sections.find(s => s.id === currentSectionId);
+        if (editingItemId) {
+          const sub = sec.subs.find(sb => sb.id === editingItemId);
+          sub.title = title; sub.desc = desc; sub.color = modalSelectedColor;
+          sub.avatar = modalAvatarBase64; sub.format = fmt;
         } else {
           sec.subs.push({
             id: Date.now().toString(),
-            title,
-            desc,
-            avatar: tempAvatar,
-            format: selectedFormat,
-            data: createEmptyContent()
+            title, desc,
+            color: modalSelectedColor,
+            avatar: modalAvatarBase64,
+            pinned: false,
+            format: fmt,
+            noteData: createEmptyNoteData()
           });
         }
       }
 
-      saveData();
+      saveLocal();
       closeItemModal();
       render();
     }
 
-    function deleteItem(id) {
-      if (!confirm('Точно удалить?')) return;
-      const activeNote = getActiveNoteObj();
-
-      if (!currentSectionId || (activeNote && activeNote.isDirect && activeNote.id === id)) {
-        appData = appData.filter(s => s.id !== id);
-        currentSectionId = null;
-        currentSubId = null;
-      } else {
-        const sec = appData.find(s => s.id === currentSectionId);
-        sec.subs = sec.subs.filter(sb => sb.id !== id);
-        if (currentSubId === id) currentSubId = null;
+    // --- ЗАКРЕПЛЕНИЕ, СОРТИРОВКА, УДАЛЕНИЕ ---
+    function togglePin(id) {
+      const list = currentSectionId ? state.sections.find(s => s.id === currentSectionId).subs : state.sections;
+      const item = list.find(i => i.id === id);
+      if (item) {
+        item.pinned = !item.pinned;
+        saveLocal();
+        render();
       }
-      saveData();
+    }
+
+    function moveItem(id, dir) {
+      const list = currentSectionId ? state.sections.find(s => s.id === currentSectionId).subs : state.sections;
+      const item = list.find(i => i.id === id);
+      if (!item) return;
+
+      // Разделяем закреплённые и незакреплённые группы, чтобы стрелки двигали ровно внутри своей группы
+      const pinnedGroup = list.filter(i => i.pinned);
+      const unpinnedGroup = list.filter(i => !i.pinned);
+      const group = item.pinned ? pinnedGroup : unpinnedGroup;
+
+      const idx = group.findIndex(i => i.id === id);
+      const target = idx + dir;
+      if (idx < 0 || target < 0 || target >= group.length) return;
+
+      [group[idx], group[target]] = [group[target], group[idx]];
+      const reordered = [...pinnedGroup, ...unpinnedGroup];
+
+      if (currentSectionId) {
+        state.sections.find(s => s.id === currentSectionId).subs = reordered;
+      } else {
+        state.sections = reordered;
+      }
+
+      saveLocal();
       render();
     }
 
-    /* Быстрая смена формата внутри заметки */
-    function openFormatModal() {
-      const note = getActiveNoteObj();
-      if (!note) return;
-      renderFormatOptions('switchFormatGrid', note.format, 'applyNewFormat');
-      document.getElementById('formatModalOverlay').style.display = 'flex';
-    }
-
-    function closeFormatModal() {
-      document.getElementById('formatModalOverlay').style.display = 'none';
-    }
-
-    function applyNewFormat(fmtId) {
-      const note = getActiveNoteObj();
-      if (!note) return;
-      note.format = fmtId;
-      saveData();
-      closeFormatModal();
-      renderWorkspace(note);
-    }
-
-    /* Аватарки */
-    function handleAvatarUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = 150;
-          canvas.height = 150;
-          const ctx = canvas.getContext('2d');
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 150, 150);
-          tempAvatar = canvas.toDataURL('image/jpeg', 0.8);
-          updateAvatarPreview();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
-    }
-
-    function clearAvatar() {
-      tempAvatar = null;
-      updateAvatarPreview();
-    }
-
-    function updateAvatarPreview() {
-      const prev = document.getElementById('avatarPreview');
-      const clearBtn = document.getElementById('clearAvatarBtn');
-      if (tempAvatar) {
-        prev.innerHTML = `<img src="${tempAvatar}" alt="">`;
-        clearBtn.style.display = 'inline-block';
+    function deleteItem(id, fromInside = false) {
+      saveUndo('Перемещено в корзину');
+      if (!currentSectionId || (fromInside && state.sections.some(s => s.id === id))) {
+        const idx = state.sections.findIndex(s => s.id === id);
+        if (idx > -1) {
+          const [removed] = state.sections.splice(idx, 1);
+          state.trash.unshift({ type: 'section', deletedAt: Date.now(), data: removed });
+          if (fromInside) currentSectionId = null;
+        }
       } else {
-        prev.textContent = '📁';
-        clearBtn.style.display = 'none';
+        const sec = state.sections.find(s => s.id === currentSectionId);
+        const idx = sec.subs.findIndex(sb => sb.id === id);
+        if (idx > -1) {
+          const [removed] = sec.subs.splice(idx, 1);
+          state.trash.unshift({ type: 'sub', parentId: sec.id, parentTitle: sec.title, deletedAt: Date.now(), data: removed });
+          if (fromInside) currentSubId = null;
+        }
       }
+      saveLocal(); render();
     }
 
-    /* Резервное копирование */
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    // --- КОРЗИНА ---
+    function openTrashModal() {
+      const listEl = document.getElementById('trashList');
+      listEl.innerHTML = '';
+      if (state.trash.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; color:var(--text-sub); padding:20px;">Корзина пуста</div>';
+      } else {
+        state.trash.forEach((entry, idx) => {
+          const div = document.createElement('div');
+          div.className = 'file-card';
+          const subLabel = entry.type === 'sub' ? ` (из «${escapeHtml(entry.parentTitle)}»)` : ' (Раздел)';
+          div.innerHTML = `
+            <span class="file-name">${escapeHtml(entry.data.title)}${subLabel}</span>
+            <button class="small-btn" onclick="restoreFromTrash(${idx})">Вернуть</button>
+          `;
+          listEl.appendChild(div);
+        });
+      }
+      document.getElementById('trashModalOverlay').style.display = 'flex';
+    }
+
+    function closeTrashModal() {
+      document.getElementById('trashModalOverlay').style.display = 'none';
+    }
+
+    function restoreFromTrash(idx) {
+      const entry = state.trash.splice(idx, 1)[0];
+      if (entry.type === 'section') {
+        state.sections.push(entry.data);
+      } else {
+        let parent = state.sections.find(s => s.id === entry.parentId);
+        if (!parent) {
+          parent = { id: entry.parentId, title: entry.parentTitle || 'Восстановленное', desc: '', color: '#0a84ff', subs: [] };
+          state.sections.push(parent);
+        }
+        parent.subs.push(entry.data);
+      }
+      saveLocal(); openTrashModal(); render();
+    }
+
+    function emptyTrash() {
+      if (!confirm('Очистить корзину навсегда?')) return;
+      state.trash = [];
+      saveLocal(); openTrashModal();
+    }
+
+    // --- РЕЗЕРВНАЯ КОПИЯ ---
+    function openBackupModal() {
+      document.getElementById('backupModalOverlay').style.display = 'flex';
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backupModalOverlay').style.display = 'none';
+    }
+
+    function exportBackupFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `notes-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `mynotes_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
-      URL.revokeObjectURL(url);
     }
 
-    function importBackup(e) {
+    function importBackupFile(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!Array.isArray(parsed)) throw new Error();
-          appData = parsed;
-          saveData();
-          currentSectionId = null;
-          currentSubId = null;
-          document.getElementById('backupModalOverlay').style.display = 'none';
-          render();
-          alert('Данные успешно восстановлены!');
-        } catch {
-          alert('Ошибка: неверный формат файла резервной копии.');
-        }
+          const imported = JSON.parse(ev.target.result);
+          if (imported.sections) {
+            state = imported;
+            saveLocal(); render(); closeBackupModal();
+            alert('Резервная копия восстановлена!');
+          }
+        } catch (err) { alert('Ошибка чтения файла'); }
       };
       reader.readAsText(file);
-      e.target.value = '';
+    }
+
+    // --- УТИЛИТЫ ---
+    function compressImage(file, maxSize, quality, cb) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSize) { h *= maxSize / w; w = maxSize; }
+          else if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          cb(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function escapeHtml(text) {
