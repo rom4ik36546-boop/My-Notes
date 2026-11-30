@@ -200,7 +200,7 @@
 
     .note-textarea {
       width: 100%;
-      min-height: 250px;
+      min-height: 140px; overflow: hidden;
       background: var(--glass-bg);
       backdrop-filter: var(--liquid-blur);
       -webkit-backdrop-filter: var(--liquid-blur);
@@ -227,9 +227,25 @@
       padding: 8px;
     }
     table.custom-table { width: 100%; border-collapse: collapse; min-width: 280px; }
-    table.custom-table td { border: 0.5px solid rgba(255, 255, 255, 0.16); padding: 0; }
-    table.custom-table input { width: 100%; background: transparent; border: none; color: #fff; padding: 10px; font-size: 15px; outline: none; user-select: text; }
-    table.custom-table tr:first-child input { font-weight: 600; background: rgba(255, 255, 255, 0.06); }
+    table.custom-table td { border: 0.5px solid rgba(255, 255, 255, 0.16); padding: 0; vertical-align: top; }
+table.custom-table textarea {
+  width: 100%;
+  min-width: 110px;
+  min-height: 40px;
+  background: transparent;
+  border: none;
+  color: #fff;
+  padding: 10px;
+  font-size: 15px;
+  line-height: 1.35;
+  resize: none;
+  overflow: hidden;
+  display: block;
+  outline: none;
+  user-select: text;
+}
+table.custom-table tr:first-child textarea { font-weight: 600; background: rgba(255, 255, 255, 0.06); }
+
 
     .table-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .small-btn { background: rgba(255, 255, 255, 0.09); border: 0.5px solid var(--glass-border); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); color: var(--accent); padding: 8px 12px; border-radius: 11px; font-size: 13px; font-weight: 500; cursor: pointer; }
@@ -864,8 +880,13 @@
       document.getElementById('blockFiles').style.display = fmts.includes('files') ? 'block' : 'none';
 
       const textEl = document.getElementById('wsTextInput');
-      textEl.value = obj.noteData.text || '';
-      textEl.oninput = () => { obj.noteData.text = textEl.value; saveLocal(); };
+textEl.value = obj.noteData.text || '';
+autoResizeEl(textEl, 140);
+textEl.oninput = () => {
+  obj.noteData.text = textEl.value;
+  autoResizeEl(textEl, 140);
+  saveLocal();
+};
 
       renderTable(obj);
       renderPhotos(obj);
@@ -890,29 +911,38 @@
     }
 
 
-    function renderTable(obj) {
-      const tbl = document.getElementById('wsTableEl');
-      if (!obj.noteData.table || !obj.noteData.table.length) {
-        obj.noteData.table = [['Колонка 1', 'Колонка 2'], ['', '']];
-      }
-      tbl.innerHTML = '';
-      obj.noteData.table.forEach((row, rIdx) => {
-        const tr = document.createElement('tr');
-        row.forEach((cell, cIdx) => {
-          const td = document.createElement('td');
-          const inp = document.createElement('input');
-          inp.value = cell;
-          inp.placeholder = rIdx === 0 ? 'Заголовок' : '...';
-          inp.oninput = () => {
-            obj.noteData.table[rIdx][cIdx] = inp.value;
-            saveLocal();
-          };
-          td.appendChild(inp);
-          tr.appendChild(td);
-        });
-        tbl.appendChild(tr);
-      });
-    }
+    function autoResizeEl(el, minH = 40) {
+  el.style.height = 'auto';
+  el.style.height = Math.max(el.scrollHeight, minH) + 'px';
+}
+
+function renderTable(obj) {
+  const tbl = document.getElementById('wsTableEl');
+  if (!obj.noteData.table || !obj.noteData.table.length) {
+    obj.noteData.table = [['Колонка 1', 'Колонка 2'], ['', '']];
+  }
+  tbl.innerHTML = '';
+  obj.noteData.table.forEach((row, rIdx) => {
+    const tr = document.createElement('tr');
+    row.forEach((cell, cIdx) => {
+      const td = document.createElement('td');
+      const inp = document.createElement('textarea');
+      inp.rows = 1;
+      inp.value = cell;
+      inp.placeholder = rIdx === 0 ? 'Заголовок' : '...';
+      inp.oninput = () => {
+        obj.noteData.table[rIdx][cIdx] = inp.value;
+        autoResizeEl(inp, 40);
+        saveLocal();
+      };
+      td.appendChild(inp);
+      tr.appendChild(td);
+      requestAnimationFrame(() => autoResizeEl(inp, 40));
+    });
+    tbl.appendChild(tr);
+  });
+}
+
 
     function addTableRow() {
       const obj = getActiveNoteObject();
