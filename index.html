@@ -1064,6 +1064,8 @@ function renderTable(obj) {
         if (!currentSectionId) {
           html += `<button class="sheet-btn" onclick="closeMenu(); openTrashModal()">🗑️ Корзина (${state.trash.length})</button>`;
           html += `<button class="sheet-btn" onclick="closeMenu(); openBackupModal()">💾 Резервная копия</button>`;
+          html += `<button class="sheet-btn" onclick="closeMenu(); forceAppUpdate()">🔄 Обновить приложение</button>`;
+
         }
       }
 
@@ -1412,6 +1414,20 @@ function renderTable(obj) {
       const div = document.createElement('div');
       div.textContent = text || '';
       return div.innerHTML;
+    }
+    async function forceAppUpdate() {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (e) {}
+      const cleanUrl = window.location.href.split('?')[0];
+      window.location.replace(cleanUrl + '?v=' + Date.now());
     }
 
     render();
