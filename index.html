@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Мои Заметки">
   <title>Мои Заметки</title>
+    <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+
     <style>
     :root {
       --bg-base: #06080e;
@@ -1428,6 +1431,9 @@ function renderTable(obj) {
       } catch (e) {}
       const cleanUrl = window.location.href.split('?')[0];
       window.location.replace(cleanUrl + '?v=' + Date.now());
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
     }
 
     render();
